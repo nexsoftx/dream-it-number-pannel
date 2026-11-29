@@ -4,21 +4,1873 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#7C3AED">
-  <meta name="description" content="Dream IT Number Pannel — Fast, secure internal SMS number & OTP verification dashboard for Dream IT office workers.">
+  <meta name="description" content="Dream IT Number Pannel — Fast, secure internal SMS number & OTP verification dashboard.">
   <title>Dream IT Number Pannel</title>
 
-  <!-- Favicon (SVG + Inline Data URI fallback for instant rendering) -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="favicon.svg">
+  <!-- Inline SVG Favicon (Single-File Ready) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='64' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%239333EA'/%3E%3Cstop offset='100%25' stop-color='%235B21B6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Crect x='16' y='14' width='24' height='36' rx='5' fill='rgba(255,255,255,0.16)' stroke='%23FFF' stroke-width='2.5'/%3E%3Cpath d='M30.5 22L23.5 32.5H28.5L26.5 41L34.5 29.5H29.5L30.5 22Z' fill='%23FFF'/%3E%3Ccircle cx='28' cy='45.5' r='1.6' fill='%23FFF'/%3E%3C/svg%3E">
 
-  <!-- Fast Non-Blocking Font Load -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <style>
+    /* =========================================================
+       Dream IT Number Pannel — Crisp Modern Single-File UI
+       Tighter radii, wider layout, taller KPI cards, zero clip
+       ========================================================= */
+    :root {
+      --purple-50: #f5f3ff;
+      --purple-100: #ede9fe;
+      --purple-200: #ddd6fe;
+      --purple-300: #c4b5fd;
+      --purple-400: #a78bfa;
+      --purple-500: #8b5cf6;
+      --purple-600: #7c3aed;
+      --purple-700: #6d28d9;
+      --purple-800: #5b21b6;
+      --purple-900: #4c1d95;
+
+      --bg: #f6f4fc;
+      --bg-accent: radial-gradient(circle at 12% 0%, rgba(139, 92, 246, 0.11), transparent 42%),
+                   radial-gradient(circle at 88% 10%, rgba(168, 85, 247, 0.09), transparent 38%);
+      --surface: #ffffff;
+      --surface-2: #faf8ff;
+      --surface-glass: rgba(255, 255, 255, 0.90);
+      --border: #e5dff4;
+      --border-strong: #d3c8ec;
+      --text: #1a1230;
+      --text-secondary: #4e446b;
+      --muted: #72678f;
+
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-soft: #f3eeff;
+      --primary-border: #d8c7ff;
+      --primary-grad: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 55%, #6d28d9 100%);
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #e11d48;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
+
+      --shadow-xs: 0 1px 2px rgba(45, 21, 95, 0.04);
+      --shadow-sm: 0 3px 10px rgba(45, 21, 95, 0.05);
+      --shadow-md: 0 8px 24px rgba(76, 29, 149, 0.08);
+      --shadow-lg: 0 18px 44px rgba(45, 21, 95, 0.16);
+      --shadow-purple: 0 4px 14px rgba(124, 58, 237, 0.26);
+
+      /* Tighter, sharper corner radii across the entire site */
+      --radius-xs: 4px;
+      --radius-sm: 5px;
+      --radius: 7px;
+      --radius-lg: 9px;
+      --radius-pill: 6px;
+      --transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d091a;
+      --bg-accent: radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.22), transparent 45%),
+                   radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.15), transparent 40%);
+      --surface: #161029;
+      --surface-2: #1e1636;
+      --surface-glass: rgba(22, 16, 41, 0.88);
+      --border: #2b2149;
+      --border-strong: #3c2e66;
+      --text: #f5f2ff;
+      --text-secondary: #cbc3e3;
+      --muted: #988db8;
+
+      --primary: #8b5cf6;
+      --primary-hover: #9f75ff;
+      --primary-soft: rgba(139, 92, 246, 0.16);
+      --primary-border: rgba(167, 139, 250, 0.32);
+
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.28);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(251, 191, 36, 0.28);
+      --danger: #fb7185;
+      --danger-bg: rgba(244, 63, 94, 0.15);
+      --danger-border: rgba(251, 113, 133, 0.30);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.44);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.6);
+      --shadow-purple: 0 6px 20px rgba(124, 58, 237, 0.38);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all var(--transition);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--purple-400); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(24px, -22px, 0) scale(1.06); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    @keyframes drawerSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .shake { animation: shake 0.36s ease; }
+    .spinning { animation: spin 0.7s linear infinite; }
+
+    /* =========================================================
+       LOGIN SCREEN
+       ========================================================= */
+    .login-screen {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #1b0b3b 0%, #2e1065 45%, #4c1d95 100%);
+      overflow: hidden;
+    }
+
+    .login-bg-orbs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.45;
+      will-change: transform;
+      animation: orbFloat 11s ease-in-out infinite;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #a855f7; top: -110px; left: -90px; }
+    .orb-2 { width: 380px; height: 380px; background: #6366f1; bottom: -120px; right: -80px; animation-delay: -4s; }
+    .orb-3 { width: 260px; height: 260px; background: #c084fc; top: 42%; left: 48%; opacity: 0.25; animation-delay: -7s; }
+
+    .login-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .login-showcase { color: #ffffff; padding: 12px 8px; }
+
+    .showcase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e9d5ff;
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      animation: pulseRing 2s infinite;
+    }
+
+    .showcase-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand-logo-mark {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(109, 40, 217, 0.38);
+    }
+    .brand-logo-mark.lg { width: 64px; height: 64px; border-radius: 10px; }
+    .brand-logo-mark.md { width: 44px; height: 44px; border-radius: 8px; }
+    .brand-logo-mark.sm { width: 38px; height: 38px; border-radius: 7px; }
+    .brand-logo-mark svg { width: 100%; height: 100%; display: block; }
+
+    .showcase-title {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+    .showcase-title span {
+      background: linear-gradient(90deg, #e9d5ff, #c4b5fd, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .showcase-desc {
+      font-size: 0.96rem;
+      color: rgba(237, 233, 254, 0.84);
+      max-width: 440px;
+      margin-bottom: 26px;
+    }
+
+    .showcase-features { display: flex; flex-direction: column; gap: 12px; }
+
+    .sf-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      transition: transform var(--transition), background var(--transition);
+    }
+    .sf-item:hover { transform: translateX(4px); background: rgba(255, 255, 255, 0.11); }
+
+    .sf-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid rgba(216, 180, 254, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f3e8ff;
+      flex-shrink: 0;
+    }
+    .sf-icon svg { width: 18px; height: 18px; }
+    .sf-item strong { display: block; font-size: 0.9rem; font-weight: 700; color: #ffffff; }
+    .sf-item span { font-size: 0.79rem; color: rgba(233, 213, 255, 0.78); }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.98);
+      color: #1a1230;
+      border-radius: 10px;
+      padding: 34px 30px 26px;
+      box-shadow: 0 24px 64px rgba(13, 6, 32, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .login-mobile-brand {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #ede9fe;
+    }
+    .mobile-brand-name { display: block; font-weight: 800; font-size: 1.02rem; color: #1a1230; }
+    .mobile-brand-sub { display: block; font-size: 0.78rem; color: #7c3aed; font-weight: 600; }
+
+    .login-card-header { margin-bottom: 22px; }
+    .login-card-header h2 { font-size: 1.5rem; font-weight: 800; color: #1a1230; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .login-card-header p { font-size: 0.87rem; color: #6b5e8a; }
+
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: #362a54; margin-bottom: 6px; }
+
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 13px; color: #8b7eb0; display: flex; pointer-events: none; }
+    .input-icon svg { width: 17px; height: 17px; }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 11px 40px 11px 40px;
+      border: 1.5px solid #e2daf5;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      background: #faf8ff;
+      color: #1a1230;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .input-wrapper input:focus {
+      border-color: #7c3aed;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    .input-action {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7c6f9e;
+    }
+    .input-action:hover { background: #ede9fe; color: #6d28d9; }
+    .input-action svg { width: 17px; height: 17px; }
+
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #4e446b;
+      font-weight: 500;
+      user-select: none;
+    }
+    .checkbox-label input { accent-color: #7c3aed; width: 15px; height: 15px; cursor: pointer; }
+
+    .secure-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #059669;
+      font-weight: 600;
+      font-size: 0.75rem;
+      background: #ecfdf5;
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+    }
+    .secure-tag svg { width: 12px; height: 12px; }
+
+    .error-banner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-size: 0.83rem;
+      font-weight: 500;
+      margin-bottom: 15px;
+    }
+    .error-banner svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .login-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #f0ebfa;
+      text-align: center;
+      font-size: 0.77rem;
+      color: #8477a3;
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       BUTTONS
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 600;
+      border-radius: var(--radius);
+      padding: 8px 15px;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary-grad);
+      color: #ffffff;
+      box-shadow: var(--shadow-purple);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-lg { padding: 12px 18px; font-size: 0.94rem; border-radius: var(--radius); }
+    .btn-full { width: 100%; }
+
+    .btn-arrow { width: 16px; height: 16px; transition: transform var(--transition); }
+    .btn-primary:hover .btn-arrow { transform: translateX(3px); }
+
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .btn-ghost-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+    .btn-ghost-danger:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      padding: 11px 16px;
+      border-radius: var(--radius);
+      font-size: 0.89rem;
+    }
+    .btn-danger-outline:hover { background: var(--danger); color: #ffffff; }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-icon:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .icon { width: 17px; height: 17px; flex-shrink: 0; }
+
+    /* =========================================================
+       APP SHELL & TOPBAR (WIDER LAYOUT: 1380px)
+       ========================================================= */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 11px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-text h1 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .brand-text h1 span { color: var(--primary); }
+
+    .brand-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      animation: pulseRing 2.2s infinite;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: nowrap;
+    }
+
+    /* Custom Modern Provider Dropdown in Topbar */
+    .provider-dropdown {
+      position: relative;
+    }
+    .provider-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 38px;
+      padding: 0 11px 0 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .provider-trigger:hover {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+    .provider-dropdown.open .provider-trigger {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+    .provider-badge-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .provider-badge-icon.grizzly {
+      background: rgba(249, 115, 22, 0.14);
+      color: #ea580c;
+    }
+    .provider-badge-icon.smsbower {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+    }
+    .provider-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .provider-dropdown.open .provider-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+    .provider-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      width: 248px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    }
+    .provider-dropdown.open .provider-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .provider-menu-header {
+      padding: 6px 9px 7px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 5px;
+    }
+    .provider-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: background var(--transition);
+    }
+    .provider-option:hover {
+      background: var(--surface-2);
+    }
+    .provider-option.active {
+      background: var(--primary-soft);
+    }
+    .provider-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .provider-opt-title {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .provider-opt-sub {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .provider-check {
+      width: 16px;
+      height: 16px;
+      color: var(--primary);
+      opacity: 0;
+      flex-shrink: 0;
+    }
+    .provider-option.active .provider-check {
+      opacity: 1;
+    }
+
+    /* Modern Site Footer */
+    .site-footer {
+      margin-top: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-brand {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .footer-brand span { color: var(--primary); }
+    .footer-sep {
+      color: var(--border-strong);
+      font-size: 0.85rem;
+    }
+    .footer-copy {
+      font-size: 0.79rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .footer-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+    }
+    .footer-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Balance Pill */
+    .balance-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 5px 13px 5px 7px;
+      border-radius: var(--radius);
+      height: 38px;
+    }
+
+    .balance-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-xs);
+      background: var(--primary-grad);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .balance-icon svg { width: 15px; height: 15px; }
+
+    .balance-info { display: flex; flex-direction: column; line-height: 1.1; }
+    .balance-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .balance-info strong {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* User Profile Pill */
+    .user-profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px 3px 4px;
+      border-radius: var(--radius);
+      height: 38px;
+      box-shadow: var(--shadow-xs);
+    }
+    .user-profile-pill:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      background: var(--primary-grad);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .user-meta { display: flex; flex-direction: column; text-align: left; line-height: 1.12; }
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .user-role { font-size: 0.67rem; color: var(--success); font-weight: 600; }
+    .chevron-icon { width: 14px; height: 14px; color: var(--muted); }
+
+    /* =========================================================
+       MAIN CONTAINER & TALLER KPI STATS
+       ========================================================= */
+    .main-container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 22px 40px;
+      flex: 1;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      min-height: 94px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .stat-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-icon.purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+    .stat-icon.indigo { background: rgba(99, 102, 241, 0.12); color: #6366f1; }
+    .stat-icon.emerald { background: rgba(16, 185, 129, 0.13); color: #10b981; }
+    .stat-icon.violet { background: rgba(168, 85, 247, 0.13); color: #a855f7; }
+
+    .stat-body { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+    .stat-label { font-size: 0.79rem; font-weight: 600; color: var(--muted); }
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    /* =========================================================
+       GRID LAYOUT & CARDS
+       ========================================================= */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.24fr 0.94fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .right-column { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group h2 { font-size: 1.06rem; font-weight: 800; letter-spacing: -0.01em; }
+    .card-subtitle { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+
+    /* Service Tabs */
+    .service-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: var(--radius);
+      gap: 3px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-icon { width: 15px; height: 15px; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary-grad);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+    }
+
+    /* Stock Search, Sort & Grizzly Max Price Toolbar */
+    .stock-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 30px 8px 33px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.14);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-xs);
+      background: var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-input {
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      outline: none;
+      cursor: pointer;
+    }
+    .select-input:focus { border-color: var(--primary); }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .chip-toggle input { accent-color: var(--primary); cursor: pointer; }
+
+    /* Grizzly Max Price Bar */
+    .grizzly-price-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      margin-bottom: 14px;
+    }
+    .grizzly-price-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .grizzly-tag {
+      background: #f97316;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .grizzly-price-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .price-preset-btn {
+      padding: 5px 9px;
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .price-preset-btn:hover,
+    .price-preset-btn.active {
+      background: #f97316;
+      color: #ffffff;
+      border-color: #f97316;
+    }
+    .max-price-input {
+      width: 96px;
+      padding: 5px 9px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .max-price-input:focus { border-color: #f97316; }
+
+    /* Stock List & Cards — FIXED HOVER CLIPPING */
+    .stock-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 560px;
+      overflow-y: auto;
+      padding: 3px 4px 4px 2px;
+    }
+
+    .stock-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+    }
+
+    /* No translateY lift -> prevents box clipping inside scroll container */
+    .stock-item:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.12);
+    }
+
+    .stock-item.out-of-stock { opacity: 0.6; }
+
+    .country-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .country-flag {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .country-info { min-width: 0; }
+    .country-name-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .country-info strong { font-size: 0.93rem; font-weight: 700; color: var(--text); }
+
+    .iso-tag {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 6px;
+      border-radius: var(--radius-xs);
+      text-transform: uppercase;
+    }
+
+    .country-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .price-tag { font-weight: 700; color: var(--text-secondary); }
+
+    .stock-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+    }
+    .stock-pill.in { background: var(--success-bg); color: var(--success); }
+    .stock-pill.out { background: var(--danger-bg); color: var(--danger); }
+
+    .skeleton-row {
+      height: 66px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+
+    /* =========================================================
+       ACTIVE ORDER BOX
+       ========================================================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+    .badge.idle { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .badge.running { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+    .badge.success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .badge.failed { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .order-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .order-box.empty { text-align: center; padding: 34px 20px; }
+
+    .empty-illustration {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 11px;
+      border-radius: var(--radius);
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-illustration svg { width: 24px; height: 24px; }
+    .order-box.empty h4 { font-size: 0.96rem; font-weight: 700; margin-bottom: 4px; }
+    .placeholder-text { color: var(--muted); font-size: 0.85rem; }
+
+    .order-progress-wrap { margin-bottom: 13px; }
+    .order-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-grad);
+      border-radius: var(--radius-xs);
+      transition: width 0.5s linear;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: var(--radius);
+      margin-bottom: 9px;
+    }
+    .field-row.otp-ready { border-color: var(--success-border); background: var(--success-bg); }
+
+    .field-label { font-size: 0.73rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 2px; }
+    .field-value {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+    .otp-value { color: var(--success); font-size: 1.38rem; letter-spacing: 2px; }
+    .otp-waiting {
+      color: var(--warning);
+      font-size: 0.93rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--warning-border);
+      border-top-color: var(--warning);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .order-footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .order-id-text { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .order-footer-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    /* =========================================================
+       RECENT ORDERS HISTORY
+       ========================================================= */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+    .history-header h3 { font-size: 0.99rem; font-weight: 800; }
+    .history-count { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .history-actions { display: flex; gap: 6px; }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .btn-chip svg { width: 13px; height: 13px; }
+    .btn-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-chip.danger:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+
+    .history-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 11px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .filter-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+    .history-item:hover { border-color: var(--primary-border); }
+    .history-item.is-clickable { cursor: pointer; }
+    .history-item.is-clickable:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.10);
+    }
+    .history-item.is-current-active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .history-left { min-width: 0; flex: 1; }
+    .history-phone-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .history-phone {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .history-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .history-copy-btn svg { width: 11px; height: 11px; }
+    .history-copy-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .history-price-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
+    }
+    .history-active-hint {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    .history-otp {
+      font-size: 0.81rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .history-otp.received { background: var(--success-bg); color: var(--success); }
+    .history-otp.waiting { background: var(--warning-bg); color: var(--warning); }
+    .history-otp.expired { background: var(--danger-bg); color: var(--danger); }
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .history-cancel-btn {
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .history-cancel-btn:hover:not(:disabled) {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+    .history-cancel-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       PROFILE SLIDE-OVER DRAWER
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 7, 34, 0.55);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .profile-drawer {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      animation: drawerSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .profile-banner {
+      position: relative;
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 65%, #a855f7 100%);
+      color: #ffffff;
+      padding: 32px 24px 24px;
+      text-align: center;
+    }
+
+    .drawer-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drawer-close:hover { background: rgba(255, 255, 255, 0.28); }
+    .drawer-close svg { width: 17px; height: 17px; }
+
+    .profile-avatar-xl {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 11px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .profile-name { font-size: 1.22rem; font-weight: 800; margin-bottom: 6px; word-break: break-all; }
+    .profile-role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+
+    .profile-content { padding: 18px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+    .profile-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .p-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 8px;
+      text-align: center;
+    }
+    .p-stat-label { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .p-stat strong { font-size: 0.95rem; font-weight: 800; color: var(--primary); }
+
+    .profile-section h4 {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .detail-list {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row span { color: var(--muted); }
+    .detail-row strong { font-weight: 700; }
+    .text-success { color: var(--success); }
+
+    .pref-list { display: flex; flex-direction: column; gap: 9px; }
+    .pref-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .pref-item strong { display: block; font-size: 0.85rem; font-weight: 700; }
+    .pref-item span { font-size: 0.74rem; color: var(--muted); }
+
+    .switch-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 40px;
+      height: 22px;
+      background: var(--border-strong);
+      border-radius: 99px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .switch-input::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform var(--transition);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .switch-input:checked { background: var(--primary); }
+    .switch-input:checked::after { transform: translateX(18px); }
+
+    /* =========================================================
+       MOBILE BOTTOM NAVIGATION & TOASTS
+       ========================================================= */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .mnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .mnav-btn svg { width: 19px; height: 19px; }
+    .mnav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .mnav-icon-wrap { position: relative; display: inline-flex; }
+    .mnav-dot {
+      position: absolute;
+      top: -2px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 1.5px solid var(--surface);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1d1438;
+      color: #ffffff;
+      padding: 11px 15px;
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(15, 7, 34, 0.32);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-item.success { border-left: 4px solid #10b981; }
+    .toast-item.error { border-left: 4px solid #f43f5e; }
+    .toast-item.info { border-left: 4px solid #a855f7; }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================= */
+    @media (max-width: 1024px) {
+      .login-container { grid-template-columns: 1fr; max-width: 440px; }
+      .login-showcase { display: none; }
+      .login-mobile-brand { display: flex; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .desktop-only { display: none !important; }
+      .topbar-inner { padding: 9px 12px; gap: 8px; flex-wrap: wrap; }
+      .topbar-actions { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+      .brand-text h1 { font-size: 0.92rem; }
+      .brand-status { display: none; }
+      .provider-trigger { height: 34px; padding: 0 8px 0 7px; font-size: 0.76rem; gap: 6px; }
+      .provider-badge-icon { width: 19px; height: 19px; font-size: 0.65rem; }
+      .provider-menu { right: auto; left: 0; width: 224px; }
+      .site-footer { padding-bottom: 72px; }
+      .footer-inner { justify-content: center; text-align: center; padding: 14px 12px; gap: 10px; }
+      .balance-pill { height: 34px; padding: 4px 8px 4px 5px; gap: 6px; }
+      .balance-icon { width: 23px; height: 23px; }
+      .balance-label { font-size: 0.58rem; }
+      .balance-info strong { font-size: 0.81rem; }
+      .user-meta, .chevron-icon { display: none; }
+      .user-profile-pill { height: 34px; padding: 2px; }
+      .btn-icon { width: 34px; height: 34px; }
+
+      .main-container { padding: 14px 12px 90px; }
+      .stats-strip { gap: 9px; margin-bottom: 14px; }
+      .stat-card { padding: 14px 12px; min-height: 76px; gap: 10px; }
+      .stat-icon { width: 36px; height: 36px; }
+      .stat-value { font-size: 1.12rem; }
+
+      .card { padding: 14px; }
+      .grizzly-price-bar { padding: 9px 10px; gap: 8px; }
+      .grizzly-price-controls { width: 100%; }
+      .max-price-input { width: 84px; flex: 1; min-width: 76px; }
+      .stock-toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-controls { width: 100%; }
+      .select-input { flex: 1; }
+      .stock-grid { max-height: none; overflow-y: visible; padding: 2px 0; }
+      .stock-item { padding: 11px; gap: 8px; }
+      .stock-item .btn-primary { padding: 7px 11px; font-size: 0.79rem; }
+      .country-flag { width: 34px; height: 34px; font-size: 0.76rem; }
+      .field-row { flex-wrap: wrap; }
+      .history-item { padding: 10px; gap: 8px; }
+      .history-phone { font-size: 0.83rem; }
+
+      .mobile-bottom-nav { display: grid; }
+      .mobile-panel { display: none; }
+      .mobile-panel.active { display: block; animation: fadeUp 0.2s ease; }
+
+      .toast-container { bottom: 78px; left: 12px; right: 12px; max-width: none; }
+      .profile-drawer { max-width: 100%; }
+    }
+
+    @media (max-width: 420px) {
+      .login-screen { padding: 14px; }
+      .login-card { padding: 24px 18px 20px; }
+      .brand-text h1 span { display: none; }
+    }
+  </style>
 </head>
 <body>
+
+  <!-- Instant anti-flash script: prevents login screen flicker on reload -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem("dreamit_theme");
+        if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- ==================== LOGIN SCREEN ==================== -->
   <div id="loginScreen" class="login-screen">
@@ -29,11 +1881,10 @@
     </div>
 
     <div class="login-container">
-      <!-- Left Showcase Panel (Visible on Desktop/Tablet) -->
       <div class="login-showcase">
         <div class="showcase-badge">
           <span class="pulse-dot"></span>
-          Dream IT Workspace • Internal Portal
+          Dream IT Workspace • Multi-Provider Portal
         </div>
 
         <div class="showcase-logo-row">
@@ -45,10 +1896,10 @@
                   <stop offset="100%" stop-color="#6D28D9"/>
                 </linearGradient>
               </defs>
-              <rect width="64" height="64" rx="16" fill="url(#logoGradL)"/>
+              <rect width="64" height="64" rx="10" fill="url(#logoGradL)"/>
               <path d="M44 17C47.5 20.5 49.5 25.2 49.5 30.5" stroke="#E9D5FF" stroke-width="2.6" stroke-linecap="round"/>
               <path d="M48.5 12.5C53.2 17.2 56 23.5 56 30.5" stroke="#C4B5FD" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
-              <rect x="16" y="14" width="24" height="36" rx="6" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <rect x="16" y="14" width="24" height="36" rx="5" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.5"/>
               <path d="M30.5 22L23.5 32.5H28.5L26.5 41L34.5 29.5H29.5L30.5 22Z" fill="#FFFFFF"/>
               <circle cx="28" cy="45.5" r="1.6" fill="#FFFFFF"/>
             </svg>
@@ -59,7 +1910,7 @@
         </div>
 
         <p class="showcase-desc">
-          High-speed virtual SMS numbers &amp; real-time OTP delivery built exclusively for the Dream IT operations team.
+          High-speed virtual SMS numbers &amp; real-time OTP delivery with Angkor SMS &amp; Grizzly SMS synced live across PC and Mobile.
         </p>
 
         <div class="showcase-features">
@@ -68,8 +1919,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </div>
             <div>
-              <strong>Instant OTP Delivery</strong>
-              <span>Auto-polling with sound alerts &amp; 1-click copy</span>
+              <strong>Dual Provider Gateway</strong>
+              <span>Switch between Angkor SMS &amp; Grizzly SMS in one click</span>
             </div>
           </div>
           <div class="sf-item">
@@ -77,8 +1928,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             </div>
             <div>
-              <strong>Live Global Stock</strong>
-              <span>Real-time Facebook &amp; Instagram country availability</span>
+              <strong>Live Cross-Device Sync</strong>
+              <span>Numbers &amp; OTPs sync automatically on PC &amp; Phone</span>
             </div>
           </div>
           <div class="sf-item">
@@ -86,14 +1937,13 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <div>
-              <strong>Secure Worker Session</strong>
-              <span>Encrypted credentials with personal profile &amp; logs</span>
+              <strong>Smart Timer &amp; Refund Control</strong>
+              <span>20-min Grizzly timer, 5-min cancel, &amp; custom max price</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Login Card -->
       <div class="login-card" id="loginCard">
         <div class="login-mobile-brand">
           <div class="brand-logo-mark md">
@@ -104,9 +1954,8 @@
                   <stop offset="100%" stop-color="#5B21B6"/>
                 </linearGradient>
               </defs>
-              <rect width="64" height="64" rx="16" fill="url(#logoGradM)"/>
-              <path d="M44 17C47.5 20.5 49.5 25.2 49.5 30.5" stroke="#E9D5FF" stroke-width="2.6" stroke-linecap="round"/>
-              <rect x="16" y="14" width="24" height="36" rx="6" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <rect width="64" height="64" rx="10" fill="url(#logoGradM)"/>
+              <rect x="16" y="14" width="24" height="36" rx="5" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.5"/>
               <path d="M30.5 22L23.5 32.5H28.5L26.5 41L34.5 29.5H29.5L30.5 22Z" fill="#FFFFFF"/>
               <circle cx="28" cy="45.5" r="1.6" fill="#FFFFFF"/>
             </svg>
@@ -124,12 +1973,12 @@
 
         <form id="loginForm" novalidate>
           <div class="form-group">
-            <label for="loginUser">Username</label>
+            <label for="loginUser">Username / Email</label>
             <div class="input-wrapper">
               <span class="input-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               </span>
-              <input type="text" id="loginUser" placeholder="Enter your username" required autocomplete="username">
+              <input type="text" id="loginUser" placeholder="Enter your username or email" required autocomplete="username">
             </div>
           </div>
 
@@ -140,7 +1989,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </span>
               <input type="password" id="loginPass" placeholder="Enter your password" required autocomplete="current-password">
-              <button type="button" id="togglePassBtn" class="input-action" aria-label="Toggle password visibility" title="Show / Hide Password">
+              <button type="button" id="togglePassBtn" class="input-action" aria-label="Toggle password visibility">
                 <svg id="eyeOpenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg id="eyeClosedIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
               </button>
@@ -150,7 +1999,6 @@
           <div class="form-options">
             <label class="checkbox-label">
               <input type="checkbox" id="rememberMe" checked>
-              <span class="checkmark"></span>
               <span>Keep me signed in</span>
             </label>
             <span class="secure-tag">
@@ -180,7 +2028,6 @@
 
   <!-- ==================== MAIN DASHBOARD ==================== -->
   <div id="appShell" class="app-shell hidden">
-    <!-- Top Sticky Header -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
@@ -192,9 +2039,9 @@
                   <stop offset="100%" stop-color="#5B21B6"/>
                 </linearGradient>
               </defs>
-              <rect width="64" height="64" rx="16" fill="url(#logoGradTop)"/>
+              <rect width="64" height="64" rx="10" fill="url(#logoGradTop)"/>
               <path d="M44 17C47.5 20.5 49.5 25.2 49.5 30.5" stroke="#E9D5FF" stroke-width="2.8" stroke-linecap="round"/>
-              <rect x="16" y="14" width="24" height="36" rx="6" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <rect x="16" y="14" width="24" height="36" rx="5" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.5"/>
               <path d="M30.5 22L23.5 32.5H28.5L26.5 41L34.5 29.5H29.5L30.5 22Z" fill="#FFFFFF"/>
               <circle cx="28" cy="45.5" r="1.6" fill="#FFFFFF"/>
             </svg>
@@ -209,8 +2056,50 @@
         </div>
 
         <div class="topbar-actions">
+          <!-- Custom Modern Provider Dropdown -->
+          <div id="providerDropdown" class="provider-dropdown">
+            <button type="button" id="providerTrigger" class="provider-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="providerBadgeIcon" class="provider-badge-icon">A</span>
+              <span id="providerTriggerLabel">Angkor SMS</span>
+              <svg class="provider-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="providerMenu" class="provider-menu" role="listbox">
+              <div class="provider-menu-header">Select SMS Gateway</div>
+              <button type="button" class="provider-option" data-provider="angkor" role="option">
+                <div class="provider-opt-left">
+                  <span class="provider-badge-icon">A</span>
+                  <div>
+                    <span class="provider-opt-title">Angkor SMS</span>
+                    <span class="provider-opt-sub">10-min validity • Instant OTP</span>
+                  </div>
+                </div>
+                <svg class="provider-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="provider-option" data-provider="grizzly" role="option">
+                <div class="provider-opt-left">
+                  <span class="provider-badge-icon grizzly">G</span>
+                  <div>
+                    <span class="provider-opt-title">Grizzly SMS</span>
+                    <span class="provider-opt-sub">20-min validity • 5m cancel</span>
+                  </div>
+                </div>
+                <svg class="provider-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="provider-option" data-provider="smsbower" role="option">
+                <div class="provider-opt-left">
+                  <span class="provider-badge-icon smsbower">S</span>
+                  <div>
+                    <span class="provider-opt-title">SMSBower</span>
+                    <span class="provider-opt-sub">25-min validity • Cancel anytime</span>
+                  </div>
+                </div>
+                <svg class="provider-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+
           <!-- Balance Pill -->
-          <div class="balance-pill" title="Current Account Balance">
+          <div class="balance-pill" title="Current Provider Balance">
             <div class="balance-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             </div>
@@ -221,7 +2110,7 @@
           </div>
 
           <!-- Quick Action Buttons -->
-          <button id="refreshBtn" class="btn-icon" title="Refresh Balance & Stock (Shortcut: R)" aria-label="Refresh">
+          <button id="refreshBtn" class="btn-icon" title="Refresh Balance, Stock & Orders (Shortcut: R)" aria-label="Refresh">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="23 4 23 10 17 10"></polyline>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -233,7 +2122,6 @@
             <svg id="themeIconLight" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           </button>
 
-          <!-- User Profile Trigger -->
           <button id="profileTriggerBtn" class="user-profile-pill" title="View Worker Profile & Settings">
             <div class="avatar-circle" id="headerAvatar">W</div>
             <div class="user-meta">
@@ -251,10 +2139,8 @@
       </div>
     </header>
 
-    <!-- Main Container -->
     <div class="main-container">
-
-      <!-- Quick KPI Stats Strip -->
+      <!-- Taller KPI Stats Strip -->
       <section class="stats-strip" aria-label="Workspace Summary">
         <div class="stat-card">
           <div class="stat-icon purple">
@@ -299,13 +2185,12 @@
 
       <!-- Main Responsive Grid -->
       <main class="grid-layout">
-
         <!-- LEFT COLUMN: Service & Country Stock -->
         <section class="card stock-card mobile-panel active" data-mobile-panel="numbers">
           <div class="card-header">
             <div class="card-title-group">
               <h2>Select Service &amp; Country</h2>
-              <p class="card-subtitle">Choose a platform and rent an instant SMS number</p>
+              <p class="card-subtitle" id="stockCardSubtitle">Choose a platform and rent an instant SMS number</p>
             </div>
             <div class="service-tabs" role="tablist">
               <button class="tab-btn active" data-category="fb" role="tab" aria-selected="true">
@@ -316,6 +2201,23 @@
                 <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 Instagram
               </button>
+            </div>
+          </div>
+
+          <!-- Grizzly SMS Max Price Selector (Shown only when Grizzly SMS is selected) -->
+          <div id="grizzlyPriceBar" class="grizzly-price-bar hidden">
+            <div class="grizzly-price-left">
+              <span class="grizzly-tag">Grizzly</span>
+              <span>Max Buy Price ($):</span>
+            </div>
+            <div class="grizzly-price-controls">
+              <button type="button" class="price-preset-btn active" data-price="">All</button>
+              <button type="button" class="price-preset-btn" data-price="0.026">$0.026</button>
+              <button type="button" class="price-preset-btn" data-price="0.03">$0.03</button>
+              <button type="button" class="price-preset-btn" data-price="0.05">$0.05</button>
+              <button type="button" class="price-preset-btn" data-price="0.10">$0.10</button>
+              <button type="button" class="price-preset-btn" data-price="0.20">$0.20</button>
+              <input type="number" id="grizzlyMaxPrice" class="max-price-input" step="0.001" min="0.01" placeholder="Custom $">
             </div>
           </div>
 
@@ -341,15 +2243,11 @@
             </div>
           </div>
 
-          <div id="stockList" class="stock-grid">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="stockList" class="stock-grid"></div>
         </section>
 
         <!-- RIGHT COLUMN: Active Order + History -->
         <div class="right-column">
-
-          <!-- Active Order Card -->
           <section class="card active-order-card mobile-panel" data-mobile-panel="active">
             <div class="card-header">
               <div class="card-title-group">
@@ -368,7 +2266,6 @@
             </div>
           </section>
 
-          <!-- Recent Orders History Card -->
           <section class="card history-card mobile-panel" data-mobile-panel="history">
             <div class="history-header">
               <div>
@@ -380,13 +2277,10 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   Export
                 </button>
-                <button id="clearHistoryBtn" class="btn-chip danger" title="Clear All History">
-                  Clear
-                </button>
+                <button id="clearHistoryBtn" class="btn-chip danger" title="Clear All History">Clear</button>
               </div>
             </div>
 
-            <!-- History Filter Pills -->
             <div class="history-filters" id="historyFilters">
               <button class="filter-pill active" data-filter="all">All</button>
               <button class="filter-pill" data-filter="received">Received</button>
@@ -396,10 +2290,27 @@
 
             <div id="historyList" class="history-list"></div>
           </section>
-
         </div>
       </main>
     </div>
+
+    <!-- Modern Site Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-brand">Dream IT <span>Number Pannel</span></span>
+          <span class="footer-sep">•</span>
+          <span class="footer-copy">&copy; 2026 Dream IT Workspace. All rights reserved.</span>
+        </div>
+        <div class="footer-right">
+          <span class="footer-status">
+            <span class="live-dot"></span>
+            Cloud Sync Active
+          </span>
+          <span class="footer-meta">Angkor (10m) • Grizzly (20m) • SMSBower (25m)</span>
+        </div>
+      </div>
+    </footer>
 
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
@@ -441,7 +2352,6 @@
       </div>
 
       <div class="profile-content">
-        <!-- Account Info Grid -->
         <div class="profile-stats-grid">
           <div class="p-stat">
             <span class="p-stat-label">Balance</span>
@@ -457,7 +2367,6 @@
           </div>
         </div>
 
-        <!-- Session Details -->
         <div class="profile-section">
           <h4>Session Details</h4>
           <div class="detail-list">
@@ -466,8 +2375,8 @@
               <strong id="profileUsername">-</strong>
             </div>
             <div class="detail-row">
-              <span>Organization</span>
-              <strong>Dream IT</strong>
+              <span>Active Provider</span>
+              <strong id="profileProvider">Angkor SMS</strong>
             </div>
             <div class="detail-row">
               <span>Session Started</span>
@@ -480,7 +2389,6 @@
           </div>
         </div>
 
-        <!-- Worker Preferences -->
         <div class="profile-section">
           <h4>Workspace Preferences</h4>
           <div class="pref-list">
@@ -519,6 +2427,1205 @@
   <!-- Toast Stack -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <!-- ==================== FRONTEND CONTROLLER ==================== -->
+  <script>
+    const WORKER_URL = "https://number-bot.nexsoftx.workers.dev";
+    const GRIZZLY_CANCEL_DELAY_SEC = 300; // 5 minutes before cancel unlocks
+
+    let currentCategory = "fb";
+    let syncTimer = null;
+    let countdownTimer = null;
+    let cachedCountries = [];
+    let cachedHistory = [];
+    let activeOrder = null;
+    let historyFilter = "all";
+    let serverTimeOffset = 0;
+
+    // Safe Storage Helper
+    const memStore = new Map();
+    function safeGet(key, useSession = false) {
+      try {
+        const s = useSession ? window.sessionStorage : window.localStorage;
+        return s.getItem(key);
+      } catch {
+        return memStore.has(key) ? memStore.get(key) : null;
+      }
+    }
+    function safeSet(key, val, useSession = false) {
+      memStore.set(key, String(val));
+      try {
+        const s = useSession ? window.sessionStorage : window.localStorage;
+        s.setItem(key, String(val));
+      } catch {}
+    }
+    function safeRemove(key, useSession = false) {
+      memStore.delete(key);
+      try {
+        const s = useSession ? window.sessionStorage : window.localStorage;
+        s.removeItem(key);
+      } catch {}
+    }
+
+    let currentProvider = safeGet("dreamit_provider") || "angkor";
+    let grizzlyMaxPrice = safeGet("dreamit_grizzly_max_price") || "";
+
+    const prefs = {
+      sound: safeGet("dreamit_pref_sound") !== "false",
+      autoCopy: safeGet("dreamit_pref_autocopy") !== "false",
+      theme: safeGet("dreamit_theme") || "light"
+    };
+
+    // DOM Elements
+    const loginScreen = document.getElementById("loginScreen");
+    const loginCard = document.getElementById("loginCard");
+    const appShell = document.getElementById("appShell");
+    const loginForm = document.getElementById("loginForm");
+    const loginUserInput = document.getElementById("loginUser");
+    const loginPassInput = document.getElementById("loginPass");
+    const rememberMeInput = document.getElementById("rememberMe");
+    const loginError = document.getElementById("loginError");
+    const loginErrorText = document.getElementById("loginErrorText");
+    const loginBtn = document.getElementById("loginBtn");
+
+    const providerDropdown = document.getElementById("providerDropdown");
+    const providerTrigger = document.getElementById("providerTrigger");
+    const providerBadgeIcon = document.getElementById("providerBadgeIcon");
+    const providerTriggerLabel = document.getElementById("providerTriggerLabel");
+    const grizzlyPriceBar = document.getElementById("grizzlyPriceBar");
+    const grizzlyMaxPriceInput = document.getElementById("grizzlyMaxPrice");
+    const stockCardSubtitle = document.getElementById("stockCardSubtitle");
+
+    const loggedUserBadge = document.getElementById("loggedUserBadge");
+    const headerAvatar = document.getElementById("headerAvatar");
+    const balanceEl = document.getElementById("balanceAmount");
+    const stockListEl = document.getElementById("stockList");
+    const activeOrderBox = document.getElementById("activeOrderBox");
+    const orderStatusBadge = document.getElementById("orderStatusBadge");
+    const historyListEl = document.getElementById("historyList");
+    const historyCountLabel = document.getElementById("historyCountLabel");
+
+    const countrySearchInput = document.getElementById("countrySearch");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const sortStockSelect = document.getElementById("sortStockSelect");
+    const inStockOnlyCheckbox = document.getElementById("inStockOnly");
+
+    const statCountriesEl = document.getElementById("statCountries");
+    const statTotalOrdersEl = document.getElementById("statTotalOrders");
+    const statOtpSuccessEl = document.getElementById("statOtpSuccess");
+    const statSuccessRateEl = document.getElementById("statSuccessRate");
+
+    const profileModalOverlay = document.getElementById("profileModalOverlay");
+    const profileTriggerBtn = document.getElementById("profileTriggerBtn");
+    const closeProfileBtn = document.getElementById("closeProfileBtn");
+    const profileAvatarXl = document.getElementById("profileAvatarXl");
+    const profileModalTitle = document.getElementById("profileModalTitle");
+    const profileBalance = document.getElementById("profileBalance");
+    const profileOrders = document.getElementById("profileOrders");
+    const profileSuccess = document.getElementById("profileSuccess");
+    const profileUsername = document.getElementById("profileUsername");
+    const profileProvider = document.getElementById("profileProvider");
+    const profileLoginTime = document.getElementById("profileLoginTime");
+    const prefSoundEl = document.getElementById("prefSound");
+    const prefAutoCopyEl = document.getElementById("prefAutoCopy");
+    const prefDarkModeEl = document.getElementById("prefDarkMode");
+    const mobileActiveDot = document.getElementById("mobileActiveDot");
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getInitials(name) {
+      const clean = String(name || "W").trim();
+      const parts = clean.split(/[\s._-]+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    function getProviderLabel(provider) {
+      if (provider === "grizzly") return "Grizzly SMS";
+      if (provider === "smsbower") return "SMSBower";
+      return "Angkor SMS";
+    }
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    function playOtpChime() {
+      if (!prefs.sound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.13);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.13 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.13);
+          osc.stop(ctx.currentTime + idx * 0.13 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const item = document.createElement("div");
+      item.className = `toast-item ${type}`;
+      item.textContent = msg;
+      container.appendChild(item);
+
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transform = "translateY(8px)";
+        item.style.transition = "all 0.2s ease";
+        setTimeout(() => item.remove(), 220);
+      }, 2600);
+    }
+
+    // =========================================================
+    // THEME MANAGEMENT
+    // =========================================================
+    function applyTheme(theme) {
+      prefs.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      safeSet("dreamit_theme", theme);
+      const darkIcon = document.getElementById("themeIconDark");
+      const lightIcon = document.getElementById("themeIconLight");
+      if (darkIcon && lightIcon) {
+        darkIcon.classList.toggle("hidden", theme === "dark");
+        lightIcon.classList.toggle("hidden", theme !== "dark");
+      }
+      if (prefDarkModeEl) prefDarkModeEl.checked = theme === "dark";
+    }
+    applyTheme(prefs.theme);
+
+    // =========================================================
+    // AUTH STORAGE & API FETCH
+    // =========================================================
+    function getAuth() {
+      return {
+        user: safeGet("sms_auth_user") || safeGet("sms_auth_user", true) || "",
+        pass: safeGet("sms_auth_pass") || safeGet("sms_auth_pass", true) || ""
+      };
+    }
+
+    function setAuth(user, pass, remember = true) {
+      safeRemove("sms_auth_user", false);
+      safeRemove("sms_auth_pass", false);
+      safeRemove("sms_auth_user", true);
+      safeRemove("sms_auth_pass", true);
+
+      safeSet("sms_auth_user", user, !remember);
+      safeSet("sms_auth_pass", pass, !remember);
+      safeSet("dreamit_login_time", new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    }
+
+    function clearAuth() {
+      safeRemove("sms_auth_user", false);
+      safeRemove("sms_auth_pass", false);
+      safeRemove("sms_auth_user", true);
+      safeRemove("sms_auth_pass", true);
+      stopLiveSync();
+      activeOrder = null;
+      cachedHistory = [];
+      closeProfileDrawer();
+      appShell.classList.add("hidden");
+      loginScreen.classList.remove("hidden");
+    }
+
+    async function apiFetch(path, customAuth = null) {
+      const auth = customAuth || getAuth();
+      const res = await fetch(`${WORKER_URL}${path}`, {
+        headers: {
+          "X-Auth-User": auth.user,
+          "X-Auth-Pass": auth.pass
+        }
+      });
+      if (res.status === 401) {
+        if (!customAuth) clearAuth();
+        throw new Error("Invalid username or password");
+      }
+      return res.json();
+    }
+
+    // =========================================================
+    // PROVIDER SWITCHER & GRIZZLY MAX PRICE
+    // =========================================================
+    function updateProviderUI() {
+      const isGrizzly = currentProvider === "grizzly";
+      const isBower = currentProvider === "smsbower";
+      if (providerBadgeIcon) {
+        providerBadgeIcon.textContent = isGrizzly ? "G" : (isBower ? "S" : "A");
+        providerBadgeIcon.classList.toggle("grizzly", isGrizzly);
+        providerBadgeIcon.classList.toggle("smsbower", isBower);
+      }
+      if (providerTriggerLabel) {
+        providerTriggerLabel.textContent = getProviderLabel(currentProvider);
+      }
+      document.querySelectorAll(".provider-option").forEach(opt => {
+        opt.classList.toggle("active", opt.dataset.provider === currentProvider);
+      });
+      if (grizzlyPriceBar) grizzlyPriceBar.classList.toggle("hidden", !isGrizzly);
+      if (profileProvider) profileProvider.textContent = getProviderLabel(currentProvider);
+      if (stockCardSubtitle) {
+        stockCardSubtitle.textContent = isGrizzly
+          ? "Grizzly SMS • 20-min expiry • Cancel after 5 min"
+          : (isBower
+            ? "SMSBower (USA Only) • 25-min expiry • Cancel anytime"
+            : "Angkor SMS • 10-min expiry • Instant OTP");
+      }
+    }
+
+    function closeProviderDropdown() {
+      if (!providerDropdown) return;
+      providerDropdown.classList.remove("open");
+      if (providerTrigger) providerTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    if (providerTrigger) {
+      providerTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = providerDropdown.classList.toggle("open");
+        providerTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+
+    document.querySelectorAll(".provider-option").forEach(opt => {
+      opt.addEventListener("click", () => {
+        const nextProv = opt.dataset.provider;
+        closeProviderDropdown();
+        if (nextProv === currentProvider) return;
+        currentProvider = nextProv;
+        safeSet("dreamit_provider", currentProvider);
+        updateProviderUI();
+        balanceEl.textContent = "$...";
+        loadBalance();
+        loadStock(currentCategory);
+        showToast(`Switched to ${getProviderLabel(currentProvider)}`, "info");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (providerDropdown && !providerDropdown.contains(e.target)) {
+        closeProviderDropdown();
+      }
+    });
+
+    function syncMaxPriceButtons() {
+      grizzlyMaxPriceInput.value = grizzlyMaxPrice;
+      document.querySelectorAll(".price-preset-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.price === grizzlyMaxPrice);
+      });
+    }
+
+    document.querySelectorAll(".price-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        grizzlyMaxPrice = btn.dataset.price;
+        safeSet("dreamit_grizzly_max_price", grizzlyMaxPrice);
+        syncMaxPriceButtons();
+        renderFilteredStock();
+        showToast(grizzlyMaxPrice ? `Showing countries up to $${grizzlyMaxPrice}` : "Showing all Grizzly countries (Auto)", "info");
+      });
+    });
+
+    grizzlyMaxPriceInput.addEventListener("input", () => {
+      grizzlyMaxPrice = grizzlyMaxPriceInput.value.trim();
+      safeSet("dreamit_grizzly_max_price", grizzlyMaxPrice);
+      document.querySelectorAll(".price-preset-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.price === grizzlyMaxPrice);
+      });
+      renderFilteredStock();
+    });
+
+    // =========================================================
+    // LOGIN HANDLER
+    // =========================================================
+    document.getElementById("togglePassBtn").addEventListener("click", () => {
+      const isPass = loginPassInput.type === "password";
+      loginPassInput.type = isPass ? "text" : "password";
+      document.getElementById("eyeOpenIcon").classList.toggle("hidden", isPass);
+      document.getElementById("eyeClosedIcon").classList.toggle("hidden", !isPass);
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+
+      const user = loginUserInput.value.trim();
+      const pass = loginPassInput.value;
+
+      if (!user || !pass) {
+        showLoginError("Please enter both username and password.");
+        return;
+      }
+
+      setLoginLoading(true);
+      try {
+        const data = await apiFetch("/login", { user, pass });
+        if (data.status === "success") {
+          setAuth(user, pass, rememberMeInput.checked);
+          enterDashboard(user);
+          showToast(`Welcome back, ${user}!`, "success");
+        } else {
+          showLoginError(data.message || "Invalid username or password.");
+        }
+      } catch (err) {
+        showLoginError("Invalid username or password. Please try again.");
+      } finally {
+        setLoginLoading(false);
+      }
+    });
+
+    function setLoginLoading(loading) {
+      loginBtn.disabled = loading;
+      loginBtn.querySelector(".btn-label").textContent = loading ? "Signing in..." : "Sign In to Panel";
+      loginBtn.querySelector(".btn-spinner").classList.toggle("hidden", !loading);
+      loginBtn.querySelector(".btn-arrow").classList.toggle("hidden", loading);
+    }
+
+    function showLoginError(msg) {
+      loginErrorText.textContent = msg;
+      loginError.classList.remove("hidden");
+      loginCard.classList.remove("shake");
+      void loginCard.offsetWidth;
+      loginCard.classList.add("shake");
+    }
+
+    // =========================================================
+    // DASHBOARD ENTRY
+    // =========================================================
+    function enterDashboard(username) {
+      loginScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+
+      const initials = getInitials(username);
+      loggedUserBadge.textContent = username;
+      headerAvatar.textContent = initials;
+      profileAvatarXl.textContent = initials;
+      profileModalTitle.textContent = username;
+      profileUsername.textContent = username;
+      profileLoginTime.textContent = safeGet("dreamit_login_time") || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      prefSoundEl.checked = prefs.sound;
+      prefAutoCopyEl.checked = prefs.autoCopy;
+      prefDarkModeEl.checked = prefs.theme === "dark";
+
+      updateProviderUI();
+      syncMaxPriceButtons();
+      loadBalance();
+      loadStock();
+      syncState(false);
+      startLiveSync();
+    }
+
+    // =========================================================
+    // BALANCE & STOCK
+    // =========================================================
+    async function loadBalance() {
+      try {
+        const data = await apiFetch(`/balance?provider=${encodeURIComponent(currentProvider)}`);
+        if (data.balance !== undefined) {
+          const formatted = `$${parseFloat(data.balance).toFixed(3)}`;
+          balanceEl.textContent = formatted;
+          profileBalance.textContent = formatted;
+        }
+      } catch (err) {
+        console.error("Balance error:", err);
+      }
+    }
+
+    function renderStockSkeletons() {
+      stockListEl.innerHTML = Array(4).fill('<div class="skeleton-row"></div>').join("");
+    }
+
+    async function loadStock(category = currentCategory) {
+      renderStockSkeletons();
+      try {
+        const data = await apiFetch(`/stock?provider=${encodeURIComponent(currentProvider)}&category=${encodeURIComponent(category)}`);
+        cachedCountries = data.countries || [];
+        const availableCount = cachedCountries.filter(c => c.stock !== 0).length;
+        statCountriesEl.textContent = availableCount;
+        renderFilteredStock();
+      } catch (err) {
+        cachedCountries = [];
+        statCountriesEl.textContent = "0";
+        stockListEl.innerHTML = `<div class="placeholder-text" style="text-align:center;padding:28px;">Failed to load stock. Click refresh to retry.</div>`;
+      }
+    }
+
+    function renderFilteredStock() {
+      const query = countrySearchInput.value.trim().toLowerCase();
+      const sortBy = sortStockSelect.value;
+      const onlyInStock = inStockOnlyCheckbox.checked;
+
+      clearSearchBtn.classList.toggle("hidden", !query);
+
+      let sourceList = cachedCountries;
+
+      // For Grizzly SMS: show individual single row box for every price tier
+      if (currentProvider === "grizzly" && cachedCountries.length > 0) {
+        const base = cachedCountries.find(c => String(c.providerCountryId) === "12") || cachedCountries[0];
+        const baseCost = parseFloat(base.price || 0.026);
+        const presetPrices = ["0.026", "0.03", "0.05", "0.10", "0.20"];
+
+        const tierStrings = [...presetPrices];
+        const baseStr = String(baseCost);
+        if (!tierStrings.some(p => Math.abs(parseFloat(p) - baseCost) < 0.0005)) {
+          tierStrings.unshift(baseStr);
+        }
+        if (grizzlyMaxPrice && !isNaN(parseFloat(grizzlyMaxPrice)) && parseFloat(grizzlyMaxPrice) > 0) {
+          const customVal = parseFloat(grizzlyMaxPrice);
+          if (!tierStrings.some(p => Math.abs(parseFloat(p) - customVal) < 0.0005)) {
+            tierStrings.push(grizzlyMaxPrice);
+          }
+        }
+
+        const tiersToShow = (grizzlyMaxPrice && !isNaN(parseFloat(grizzlyMaxPrice)) && parseFloat(grizzlyMaxPrice) > 0)
+          ? [grizzlyMaxPrice]
+          : tierStrings;
+
+        sourceList = tiersToShow.map(pStr => ({
+          ...base,
+          price: pStr
+        }));
+      }
+
+      let list = sourceList.filter(c => {
+        if (onlyInStock && c.stock === 0) return false;
+        if (!query) return true;
+        const name = String(c.country || "").toLowerCase();
+        const code = String(c.countryCode || "").toLowerCase();
+        const priceStr = String(c.price || "").toLowerCase();
+        return name.includes(query) || code.includes(query) || priceStr.includes(query);
+      });
+
+      statCountriesEl.textContent = list.filter(c => c.stock !== 0).length;
+
+      if (sortBy === "price-asc") {
+        list.sort((a, b) => parseFloat(a.price || 0) - parseFloat(b.price || 0));
+      } else if (sortBy === "price-desc") {
+        list.sort((a, b) => parseFloat(b.price || 0) - parseFloat(a.price || 0));
+      } else if (sortBy === "stock-desc") {
+        list.sort((a, b) => (parseInt(b.stock, 10) || 0) - (parseInt(a.stock, 10) || 0));
+      } else if (sortBy === "name-asc") {
+        list.sort((a, b) => String(a.country || "").localeCompare(String(b.country || "")));
+      }
+
+      if (!list.length) {
+        stockListEl.innerHTML = `<div class="placeholder-text" style="text-align:center;padding:30px;">No matching countries found.</div>`;
+        return;
+      }
+
+      stockListEl.innerHTML = list.map(c => {
+        const code = c.providerCountryId
+          ? String(c.providerCountryId)
+          : String(c.countryCode || "").toLowerCase();
+        const safeCountry = escapeHtml(c.country || "Unknown");
+        const safeCode = escapeHtml((c.countryCode || "--").toUpperCase());
+        const safePrice = escapeHtml(c.price ?? "0");
+        const isDisabled = c.stock === 0;
+        const stockText = isDisabled ? "Out of stock" : (c.stock ? `${c.stock} available` : "Available");
+
+        return `
+          <div class="stock-item ${isDisabled ? "out-of-stock" : ""}">
+            <div class="country-left">
+              <div class="country-flag" aria-hidden="true">${safeCode}</div>
+              <div class="country-info">
+                <div class="country-name-row">
+                  <strong>${safeCountry}</strong>
+                  <span class="iso-tag">${safeCode}</span>
+                </div>
+                <div class="country-meta">
+                  <span class="price-tag">$${safePrice}</span>
+                  <span class="stock-pill ${isDisabled ? "out" : "in"}">${stockText}</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" ${isDisabled ? "disabled" : ""} onclick="rentNumber('${escapeHtml(currentCategory)}', '${escapeHtml(code)}', '${safeCountry.replace(/'/g, "\\'")}', '${safePrice}')">
+              Get Number
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================
+    // RENT, CANCEL, DISMISS & CLOUD LIVE SYNC
+    // =========================================================
+    function stopLiveSync() {
+      if (syncTimer) clearInterval(syncTimer);
+      if (countdownTimer) clearInterval(countdownTimer);
+      syncTimer = null;
+      countdownTimer = null;
+      mobileActiveDot.classList.add("hidden");
+    }
+
+    function startLiveSync() {
+      stopLiveSync();
+      syncTimer = setInterval(() => syncState(true), 4000);
+      countdownTimer = setInterval(() => updateCountdownUI(), 1000);
+    }
+
+    async function syncState(isBackground = false) {
+      try {
+        const data = await apiFetch("/sync");
+        if (data.status !== "success") return;
+
+        if (data.serverTime) {
+          serverTimeOffset = data.serverTime - Date.now();
+        }
+
+        const prevId = activeOrder ? String(activeOrder.order_id) : "";
+        const prevOtp = activeOrder ? String(activeOrder.otp || "") : "";
+        const prevStatus = activeOrder ? String(activeOrder.status || "") : "";
+
+        // Never keep expired/failed/cancelled in Active Order
+        let nextActive = data.activeOrder || null;
+        if (nextActive && ["expired", "failed", "error", "cancelled"].includes(nextActive.status)) {
+          nextActive = null;
+        }
+        if (nextActive && nextActive.status === "running" && getRemainingSeconds(nextActive) <= 0) {
+          nextActive = null;
+        }
+
+        activeOrder = nextActive;
+        cachedHistory = data.history || [];
+
+        const newId = activeOrder ? String(activeOrder.order_id) : "";
+        const newOtp = activeOrder ? String(activeOrder.otp || "") : "";
+
+        if (isBackground && newId && newOtp && (newId !== prevId || !prevOtp)) {
+          playOtpChime();
+          loadBalance();
+          if (prefs.autoCopy) {
+            copyText(newOtp, true);
+            showToast(`OTP Received & Auto-Copied: ${newOtp}`, "success");
+          } else {
+            showToast(`SMS Code Received: ${newOtp}`, "success");
+          }
+        } else if (isBackground && prevId && prevStatus === "running" && !activeOrder) {
+          // Order expired or was cancelled -> moved to Recent Orders
+          loadBalance();
+          showToast("Order expired & moved to Recent Orders", "info");
+        }
+
+        renderActiveOrderFromState(activeOrder);
+        renderHistory();
+        updateStats();
+      } catch (err) {
+        console.error("Sync error:", err);
+      }
+    }
+
+    window.manualCheckOtp = function() {
+      syncState(false);
+      showToast("Checking OTP now...", "info");
+    };
+
+    window.rentNumber = async function(category, country, countryName, price = "") {
+      setBadge("running", "Ordering...");
+
+      if (window.innerWidth <= 768) {
+        switchMobilePanel("active");
+      }
+
+      try {
+        let query = `/order?provider=${encodeURIComponent(currentProvider)}&category=${encodeURIComponent(category)}&country=${encodeURIComponent(country)}&countryName=${encodeURIComponent(countryName)}&price=${encodeURIComponent(price)}`;
+        const effectiveMax = (currentProvider === "grizzly" || currentProvider === "smsbower") ? (price || (currentProvider === "grizzly" ? grizzlyMaxPrice : "")) : "";
+        if (effectiveMax) {
+          query += `&maxPrice=${encodeURIComponent(effectiveMax)}`;
+        }
+
+        const data = await apiFetch(query);
+
+        if (!data.phone || !data.order_id) {
+          setBadge("failed", "Failed");
+          showToast(data.message || "Order failed or insufficient balance", "error");
+          if (!activeOrder) renderActiveOrderFromState(null);
+          return;
+        }
+
+        if (data.serverTime) {
+          serverTimeOffset = data.serverTime - Date.now();
+        }
+
+        if (data.order) {
+          activeOrder = data.order;
+          renderActiveOrderFromState(activeOrder);
+        }
+
+        loadBalance();
+        syncState(false);
+        showToast(`Number rented (${countryName})`, "success");
+      } catch (err) {
+        setBadge("failed", "Error");
+        showToast("Could not create order", "error");
+      }
+    };
+
+    window.cancelOrderById = async function(orderId, triggerBtn = null) {
+      const activeBtn = document.getElementById("cancelOrderBtn");
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "Cancelling...";
+      } else if (activeBtn && activeOrder && String(activeOrder.order_id) === String(orderId)) {
+        activeBtn.disabled = true;
+        activeBtn.textContent = "Cancelling...";
+      }
+      try {
+        const data = await apiFetch(`/cancel?id=${encodeURIComponent(orderId)}`);
+        if (data.status === "success") {
+          if (activeOrder && String(activeOrder.order_id) === String(orderId)) {
+            activeOrder = null;
+            renderActiveOrderFromState(null);
+          }
+          const hItem = cachedHistory.find(i => String(i.order_id) === String(orderId));
+          if (hItem) hItem.status = "expired";
+          renderHistory();
+          updateStats();
+          loadBalance();
+          syncState(false);
+          showToast("Number cancelled & marked as Expired", "success");
+        } else {
+          showToast(data.message || "Could not cancel yet", "error");
+          updateCountdownUI();
+        }
+      } catch (err) {
+        showToast("Cancel request failed", "error");
+        updateCountdownUI();
+      }
+    };
+    window.cancelActiveOrder = window.cancelOrderById;
+
+    window.dismissActiveOrder = async function() {
+      try {
+        await apiFetch("/dismiss-active");
+        activeOrder = null;
+        renderActiveOrderFromState(null);
+      } catch (err) {
+        activeOrder = null;
+        renderActiveOrderFromState(null);
+      }
+    };
+
+    window.selectOrderFromHistory = async function(orderId) {
+      const target = cachedHistory.find(i => String(i.order_id) === String(orderId));
+      if (!target || getItemStatus(target) !== "waiting") return;
+
+      try {
+        const res = await apiFetch(`/select-active?id=${encodeURIComponent(orderId)}`);
+        if (res.status === "success" && res.activeOrder) {
+          activeOrder = res.activeOrder;
+          renderActiveOrderFromState(activeOrder);
+          renderHistory();
+          if (window.innerWidth <= 768) {
+            switchMobilePanel("active");
+          }
+          showToast("Switched Active Order to " + target.phone, "info");
+        } else {
+          showToast(res.message || "This order is no longer active", "error");
+          syncState(false);
+        }
+      } catch (e) {
+        syncState(false);
+      }
+    };
+
+    function getOrderDurationSec(order) {
+      if (!order) return 600;
+      // Strict provider duration: SMSBower = 25 min (1500s), Grizzly = 20 min (1200s), Angkor = 10 min (600s)
+      if (order.provider === "smsbower") return 1500;
+      if (order.provider === "grizzly") return 1200;
+      return 600;
+    }
+
+    function getRemainingSeconds(order) {
+      if (!order || order.status !== "running") return 0;
+      const now = Date.now() + serverTimeOffset;
+      const durationMs = getOrderDurationSec(order) * 1000;
+      const effectiveExpiresAt = order.createdAt
+        ? (order.createdAt + durationMs)
+        : (order.expiresAt || 0);
+      return Math.max(0, Math.ceil((effectiveExpiresAt - now) / 1000));
+    }
+
+    function getCancelWaitSeconds(order) {
+      if (!order || order.provider !== "grizzly" || !order.createdAt) return 0;
+      const now = Date.now() + serverTimeOffset;
+      const elapsedSec = Math.floor((now - order.createdAt) / 1000);
+      return Math.max(0, GRIZZLY_CANCEL_DELAY_SEC - elapsedSec);
+    }
+
+    function updateCountdownUI() {
+      // 1. Update Active Order countdown & cancel button
+      if (activeOrder && activeOrder.status === "running") {
+        const remaining = getRemainingSeconds(activeOrder);
+        if (remaining <= 0) {
+          activeOrder = null;
+          renderActiveOrderFromState(null);
+          syncState(true);
+        } else {
+          const durationSec = getOrderDurationSec(activeOrder);
+          const timerText = document.getElementById("otpTimerText");
+          const barFill = document.getElementById("otpProgressFill");
+
+          if (timerText) timerText.textContent = `${formatMMSS(remaining)} left`;
+          if (barFill) {
+            const pct = Math.max(0, Math.min(100, (remaining / durationSec) * 100));
+            barFill.style.width = `${pct}%`;
+          }
+
+          if (activeOrder.provider === "grizzly") {
+            const cancelBtn = document.getElementById("cancelOrderBtn");
+            if (cancelBtn && cancelBtn.textContent !== "Cancelling...") {
+              const waitSec = getCancelWaitSeconds(activeOrder);
+              if (waitSec > 0) {
+                cancelBtn.disabled = true;
+                cancelBtn.textContent = `Cancel (${formatMMSS(waitSec)})`;
+              } else {
+                cancelBtn.disabled = false;
+                cancelBtn.textContent = "Cancel Number";
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Update Grizzly 5-minute cancel buttons inside Recent Orders live
+      document.querySelectorAll("[data-hist-cancel-id]").forEach(btn => {
+        if (btn.textContent === "Cancelling...") return;
+        const oid = btn.dataset.histCancelId;
+        const item = cachedHistory.find(i => String(i.order_id) === String(oid));
+        if (!item || getItemStatus(item) !== "waiting") return;
+        if (item.provider === "grizzly") {
+          const waitSec = getCancelWaitSeconds(item);
+          if (waitSec > 0) {
+            btn.disabled = true;
+            btn.textContent = `Cancel (${formatMMSS(waitSec)})`;
+          } else {
+            btn.disabled = false;
+            btn.textContent = "Cancel";
+          }
+        }
+      });
+    }
+
+    function renderActiveOrderFromState(order) {
+      if (!order || ["expired", "failed", "error", "cancelled"].includes(order.status)) {
+        mobileActiveDot.classList.add("hidden");
+        setBadge("idle", "Idle");
+        activeOrderBox.classList.add("empty");
+        activeOrderBox.innerHTML = `
+          <div class="empty-illustration">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M9 7h6"/><path d="M9 11h6"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <h4>No Active Number</h4>
+          <p class="placeholder-text">Select any available country to rent a number and receive your OTP instantly.</p>
+        `;
+        return;
+      }
+
+      const isWaiting = order.status === "running" && !order.otp;
+      const isOtpReady = Boolean(order.otp);
+
+      mobileActiveDot.classList.toggle("hidden", !isWaiting);
+
+      if (isOtpReady) {
+        setBadge("success", "OTP Received");
+      } else {
+        setBadge("running", "Waiting SMS");
+      }
+
+      const durationSec = getOrderDurationSec(order);
+      const remainingSec = getRemainingSeconds(order);
+      const pct = Math.max(0, Math.min(100, (remainingSec / durationSec) * 100));
+
+      const safePhone = escapeHtml(order.phone);
+      const safeOtp = escapeHtml(isOtpReady ? order.otp : "Waiting for SMS...");
+      const safeCountry = escapeHtml(order.country || "Unknown");
+      const safeOrderId = escapeHtml(order.order_id);
+      const safeProvider = escapeHtml(getProviderLabel(order.provider || "angkor"));
+      const priceLabel = order.price ? ` • $${escapeHtml(order.price)}` : "";
+
+      let cancelBtnHtml = "";
+      if (isWaiting && order.provider === "grizzly") {
+        const waitSec = getCancelWaitSeconds(order);
+        cancelBtnHtml = waitSec > 0
+          ? `<button id="cancelOrderBtn" class="btn-ghost-danger" disabled onclick="cancelOrderById('${safeOrderId}', this)">Cancel (${formatMMSS(waitSec)})</button>`
+          : `<button id="cancelOrderBtn" class="btn-ghost-danger" onclick="cancelOrderById('${safeOrderId}', this)">Cancel Number</button>`;
+      } else if (isWaiting && order.provider === "smsbower") {
+        cancelBtnHtml = `<button id="cancelOrderBtn" class="btn-ghost-danger" onclick="cancelOrderById('${safeOrderId}', this)">Cancel Number</button>`;
+      }
+
+      activeOrderBox.classList.remove("empty");
+      activeOrderBox.innerHTML = `
+        ${isWaiting ? `
+          <div class="order-progress-wrap">
+            <div class="order-progress-meta">
+              <span>Auto-checking every 4s</span>
+              <span id="otpTimerText">${formatMMSS(remainingSec)} left</span>
+            </div>
+            <div class="progress-track">
+              <div id="otpProgressFill" class="progress-fill" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="field-row">
+          <div>
+            <span class="field-label">Phone Number (${safeCountry}${priceLabel})</span>
+            <span class="field-value">${safePhone}</span>
+          </div>
+          <button class="btn-secondary" onclick="copyText('${safePhone.replace(/'/g, "\\'")}')">Copy</button>
+        </div>
+
+        <div class="field-row ${isOtpReady ? "otp-ready" : ""}">
+          <div>
+            <span class="field-label">SMS Code (OTP)</span>
+            ${isWaiting
+              ? `<span class="field-value otp-waiting"><span class="mini-spinner"></span> ${safeOtp}</span>`
+              : `<span class="field-value otp-value">${safeOtp}</span>`
+            }
+          </div>
+          ${isOtpReady
+            ? `<button class="btn btn-primary" onclick="copyText('${safeOtp.replace(/'/g, "\\'")}')">Copy OTP</button>`
+            : ""
+          }
+        </div>
+
+        <div class="order-footer-bar">
+          <span class="order-id-text">ID: #${safeOrderId} • ${safeProvider}</span>
+          <div class="order-footer-actions">
+            ${isWaiting ? `<button class="btn-secondary" onclick="manualCheckOtp()">Check Now</button>` : ""}
+            ${cancelBtnHtml}
+            ${isOtpReady ? `<button class="btn-secondary" onclick="dismissActiveOrder()">Done</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function setBadge(type, text) {
+      orderStatusBadge.className = `badge ${type}`;
+      orderStatusBadge.textContent = text;
+    }
+
+    window.copyText = function(text, silent = false) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+      if (!silent) showToast("Copied: " + text, "success");
+    };
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+
+    // =========================================================
+    // ORDER HISTORY, STATS & CSV EXPORT
+    // =========================================================
+    function getItemStatus(item) {
+      if (item.otp) return "received";
+      if (item.status === "running") {
+        if (getRemainingSeconds(item) <= 0) return "expired";
+        return "waiting";
+      }
+      return "expired";
+    }
+
+    function getItemOtpLabel(item) {
+      const st = getItemStatus(item);
+      if (st === "received") return item.otp;
+      if (st === "waiting") return "Waiting...";
+      return "Expired";
+    }
+
+    function getItemTime(item) {
+      if (item.time) return item.time;
+      if (item.createdAt) {
+        return new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      return "";
+    }
+
+    function updateStats() {
+      const list = cachedHistory;
+      const total = list.length;
+      const received = list.filter(i => getItemStatus(i) === "received").length;
+      const rate = total > 0 ? Math.round((received / total) * 100) : 0;
+
+      statTotalOrdersEl.textContent = total;
+      statOtpSuccessEl.textContent = received;
+      statSuccessRateEl.textContent = `${rate}%`;
+
+      profileOrders.textContent = total;
+      profileSuccess.textContent = `${rate}%`;
+    }
+
+    function renderHistory() {
+      const list = cachedHistory;
+      historyCountLabel.textContent = `${list.length} record${list.length === 1 ? "" : "s"}`;
+
+      const filtered = list.filter(item => {
+        if (historyFilter === "all") return true;
+        return getItemStatus(item) === historyFilter;
+      });
+
+      if (!filtered.length) {
+        historyListEl.innerHTML = `<div class="placeholder-text" style="text-align:center;padding:24px;">No orders found for this filter.</div>`;
+        return;
+      }
+
+      historyListEl.innerHTML = filtered.map(item => {
+        const status = getItemStatus(item);
+        const otpLabel = getItemOtpLabel(item);
+        const safePhone = escapeHtml(item.phone);
+        const safeOrderId = escapeHtml(item.order_id);
+        const safeCountry = escapeHtml(item.country || "Unknown");
+        const safeOtp = escapeHtml(otpLabel);
+        const service = (item.category || item.service || "").toUpperCase();
+        const provLabel = getProviderLabel(item.provider || "angkor");
+        const timeStr = getItemTime(item);
+        const isWaiting = status === "waiting";
+        const isCurrentActive = activeOrder && String(activeOrder.order_id) === String(item.order_id);
+
+        const priceHtml = item.price
+          ? `<span class="history-price-badge">Price: $${escapeHtml(item.price)}</span>`
+          : "";
+
+        const metaParts = [safeCountry, escapeHtml(provLabel)];
+        if (service) metaParts.push(escapeHtml(service));
+        if (timeStr) metaParts.push(escapeHtml(timeStr));
+
+        return `
+          <div class="history-item ${isWaiting ? "is-clickable" : ""} ${isCurrentActive ? "is-current-active" : ""}"
+               ${isWaiting ? `onclick="selectOrderFromHistory('${safeOrderId}')" title="Click to view in Active Order"` : ""}>
+            <div class="history-left">
+              <div class="history-phone-row">
+                <span class="history-phone">${safePhone}</span>
+                <button type="button" class="history-copy-btn" title="Copy number" onclick="event.stopPropagation(); copyText('${safePhone.replace(/'/g, "\\'")}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy
+                </button>
+              </div>
+              <div class="history-meta">
+                ${priceHtml}
+                <span>${metaParts.join(" • ")}</span>
+                ${isWaiting && !isCurrentActive ? `<span class="history-active-hint">• Tap to open</span>` : ""}
+              </div>
+            </div>
+            <div class="history-right">
+              ${isWaiting && item.provider === "grizzly" ? (() => {
+                const w = getCancelWaitSeconds(item);
+                return w > 0
+                  ? `<button type="button" class="history-cancel-btn" data-hist-cancel-id="${safeOrderId}" disabled onclick="event.stopPropagation(); cancelOrderById('${safeOrderId}', this)">Cancel (${formatMMSS(w)})</button>`
+                  : `<button type="button" class="history-cancel-btn" data-hist-cancel-id="${safeOrderId}" onclick="event.stopPropagation(); cancelOrderById('${safeOrderId}', this)">Cancel</button>`;
+              })() : ""}
+              ${isWaiting && item.provider === "smsbower"
+                ? `<button type="button" class="history-cancel-btn" data-hist-cancel-id="${safeOrderId}" onclick="event.stopPropagation(); cancelOrderById('${safeOrderId}', this)">Cancel</button>`
+                : ""
+              }
+              <span class="history-otp ${status}" title="Click to copy OTP" onclick="event.stopPropagation(); copyText('${safeOtp.replace(/'/g, "\\'")}')">
+                ${safeOtp}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportHistoryCsv() {
+      const list = cachedHistory;
+      if (!list.length) {
+        showToast("No order history to export", "error");
+        return;
+      }
+      const rows = [["Phone Number", "Provider", "Country", "Service", "Price", "OTP / Status", "Order ID", "Time"]];
+      list.forEach(item => {
+        rows.push([
+          item.phone || "",
+          getProviderLabel(item.provider || "angkor"),
+          item.country || "",
+          (item.category || item.service || "").toUpperCase(),
+          item.price || "",
+          getItemOtpLabel(item),
+          item.order_id || "",
+          getItemTime(item)
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dream-it-otp-history-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("History exported as CSV", "success");
+    }
+
+    // =========================================================
+    // PROFILE DRAWER & MOBILE NAV
+    // =========================================================
+    function openProfileDrawer() {
+      updateStats();
+      profileModalOverlay.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+    function closeProfileDrawer() {
+      profileModalOverlay.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+    function switchMobilePanel(target) {
+      if (target === "profile") {
+        openProfileDrawer();
+        return;
+      }
+      document.querySelectorAll(".mobile-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.dataset.mobilePanel === target);
+      });
+      document.querySelectorAll(".mnav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === target);
+      });
+    }
+
+    // =========================================================
+    // EVENT LISTENERS
+    // =========================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        currentCategory = btn.dataset.category;
+        loadStock(currentCategory);
+      });
+    });
+
+    countrySearchInput.addEventListener("input", renderFilteredStock);
+    clearSearchBtn.addEventListener("click", () => {
+      countrySearchInput.value = "";
+      renderFilteredStock();
+      countrySearchInput.focus();
+    });
+    sortStockSelect.addEventListener("change", renderFilteredStock);
+    inStockOnlyCheckbox.addEventListener("change", renderFilteredStock);
+
+    document.getElementById("refreshBtn").addEventListener("click", (e) => {
+      const svg = e.currentTarget.querySelector("svg");
+      svg.classList.add("spinning");
+      Promise.all([loadBalance(), loadStock(), syncState(false)]).finally(() => {
+        setTimeout(() => svg.classList.remove("spinning"), 450);
+      });
+      showToast("Balance, stock & orders refreshed", "info");
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      applyTheme(prefs.theme === "dark" ? "light" : "dark");
+    });
+
+    profileTriggerBtn.addEventListener("click", openProfileDrawer);
+    closeProfileBtn.addEventListener("click", closeProfileDrawer);
+    profileModalOverlay.addEventListener("click", (e) => {
+      if (e.target === profileModalOverlay) closeProfileDrawer();
+    });
+
+    prefSoundEl.addEventListener("change", (e) => {
+      prefs.sound = e.target.checked;
+      safeSet("dreamit_pref_sound", prefs.sound);
+      if (prefs.sound) playOtpChime();
+    });
+    prefAutoCopyEl.addEventListener("change", (e) => {
+      prefs.autoCopy = e.target.checked;
+      safeSet("dreamit_pref_autocopy", prefs.autoCopy);
+    });
+    prefDarkModeEl.addEventListener("change", (e) => {
+      applyTheme(e.target.checked ? "dark" : "light");
+    });
+
+    function handleLogout() {
+      clearAuth();
+      showToast("Signed out successfully", "info");
+    }
+    document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("drawerLogoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("exportHistoryBtn").addEventListener("click", exportHistoryCsv);
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      if (!cachedHistory.length) return;
+      try {
+        await apiFetch("/clear-history");
+        cachedHistory = [];
+        renderHistory();
+        updateStats();
+        showToast("Order history cleared", "info");
+      } catch (e) {
+        showToast("Failed to clear history", "error");
+      }
+    });
+
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        historyFilter = btn.dataset.filter;
+        renderHistory();
+      });
+    });
+
+    document.querySelectorAll(".mnav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchMobilePanel(btn.dataset.target));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (appShell.classList.contains("hidden")) return;
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (e.key === "Escape") { closeProfileDrawer(); closeProviderDropdown(); return; }
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "/") { e.preventDefault(); countrySearchInput.focus(); }
+      else if (e.key.toLowerCase() === "r") { document.getElementById("refreshBtn").click(); }
+    });
+
+    // =========================================================
+    // INSTANT AUTO-LOGIN (ZERO LOGIN FLASH ON RELOAD)
+    // =========================================================
+    const saved = getAuth();
+    if (saved.user && saved.pass) {
+      enterDashboard(saved.user);
+      apiFetch("/login", saved)
+        .then((data) => {
+          if (!data || data.status !== "success") clearAuth();
+        })
+        .catch(() => clearAuth());
+    }
+  </script>
 </body>
 </html>
