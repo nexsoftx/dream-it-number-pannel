@@ -1,18 +1,22 @@
 /* =========================================================
-   Dream IT Number Pannel — Frontend Controller
+   Dream IT Number Pannel — Frontend Controller (Cloud Sync)
    100% Compatible with https://number-bot.nexsoftx.workers.dev
    ========================================================= */
 
 const WORKER_URL = "https://number-bot.nexsoftx.workers.dev";
+const ORDER_DURATION_SEC = 600; // 10 minutes
+const ORDER_DURATION_MS = ORDER_DURATION_SEC * 1000;
 
 let currentCategory = "fb";
-let pollTimer = null;
+let syncTimer = null;
 let countdownTimer = null;
 let cachedCountries = [];
+let cachedHistory = [];
 let activeOrder = null;
 let historyFilter = "all";
+let serverTimeOffset = 0;
 
-// Safe Storage Helper (works in HTTPS, localhost, file://, and strict privacy modes)
+// Safe Storage Helper
 const memStore = new Map();
 function safeGet(key, useSession = false) {
   try {
@@ -37,7 +41,7 @@ function safeRemove(key, useSession = false) {
   } catch {}
 }
 
-// Preferences (persisted safely)
+// Preferences
 const prefs = {
   sound: safeGet("dreamit_pref_sound") !== "false",
   autoCopy: safeGet("dreamit_pref_autocopy") !== "false",
@@ -124,7 +128,7 @@ function playOtpChime() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const notes = [587.33, 880]; // D5 -> A5 pleasant notification chime
+    const notes = [587.33, 880];
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -138,9 +142,7 @@ function playOtpChime() {
       osc.start(ctx.currentTime + idx * 0.13);
       osc.stop(ctx.currentTime + idx * 0.13 + 0.26);
     });
-  } catch (e) {
-    // Ignore audio context restrictions
-  }
+  } catch (e) {}
 }
 
 function showToast(msg, type = "info") {
@@ -201,7 +203,9 @@ function clearAuth() {
   safeRemove("sms_auth_pass", false);
   safeRemove("sms_auth_user", true);
   safeRemove("sms_auth_pass", true);
-  stopPolling();
+  stopLiveSync();
+  activeOrder = null;
+  cachedHistory = [];
   closeProfileDrawer();
   appShell.classList.add("hidden");
   loginScreen.classList.remove("hidden");
@@ -296,10 +300,10 @@ function enterDashboard(username) {
   prefAutoCopyEl.checked = prefs.autoCopy;
   prefDarkModeEl.checked = prefs.theme === "dark";
 
-  renderHistory();
-  updateStats();
   loadBalance();
   loadStock();
+  syncState(false);
+  startLiveSync();
 }
 
 // =========================================================
@@ -400,18 +404,79 @@ function renderFilteredStock() {
 }
 
 // =========================================================
-// RENT NUMBER & LIVE OTP POLLING
+// RENT NUMBER & CLOUD LIVE SYNC (PC + PHONE + RELOAD)
 // =========================================================
-function stopPolling() {
-  if (pollTimer) clearInterval(pollTimer);
+function stopLiveSync() {
+  if (syncTimer) clearInterval(syncTimer);
   if (countdownTimer) clearInterval(countdownTimer);
-  pollTimer = null;
+  syncTimer = null;
   countdownTimer = null;
   mobileActiveDot.classList.add("hidden");
 }
 
+function startLiveSync() {
+  stopLiveSync();
+
+  // Live sync every 4 seconds across all devices
+  syncTimer = setInterval(() => {
+    syncState(true);
+  }, 4000);
+
+  // Smooth 1-second countdown bar & timer
+  countdownTimer = setInterval(() => {
+    updateCountdownUI();
+  }, 1000);
+}
+
+async function syncState(isBackground = false) {
+  try {
+    const data = await apiFetch("/sync");
+    if (data.status !== "success") return;
+
+    if (data.serverTime) {
+      serverTimeOffset = data.serverTime - Date.now();
+    }
+
+    const prevId = activeOrder ? String(activeOrder.order_id) : "";
+    const prevOtp = activeOrder ? String(activeOrder.otp || "") : "";
+    const prevStatus = activeOrder ? String(activeOrder.status || "") : "";
+
+    activeOrder = data.activeOrder || null;
+    cachedHistory = data.history || [];
+
+    const newId = activeOrder ? String(activeOrder.order_id) : "";
+    const newOtp = activeOrder ? String(activeOrder.otp || "") : "";
+    const newStatus = activeOrder ? String(activeOrder.status || "") : "";
+
+    // Trigger OTP alert if OTP just arrived on this or another device
+    if (isBackground && newId && newOtp && (newId !== prevId || !prevOtp)) {
+      playOtpChime();
+      loadBalance();
+      if (prefs.autoCopy) {
+        copyText(newOtp, true);
+        showToast(`OTP Received & Auto-Copied: ${newOtp}`, "success");
+      } else {
+        showToast(`SMS Code Received: ${newOtp}`, "success");
+      }
+    } else if (isBackground && newId === prevId && prevStatus === "running" && newStatus === "expired") {
+      loadBalance();
+      showToast("Order expired without SMS", "error");
+    }
+
+    renderActiveOrderFromState(activeOrder);
+    renderHistory();
+    updateStats();
+  } catch (err) {
+    console.error("Sync error:", err);
+  }
+}
+
+window.manualCheckOtp = function() {
+  syncState(false);
+  showToast("Checking OTP now...", "info");
+};
+
 window.rentNumber = async function(category, country, countryName) {
-  stopPolling();
   setBadge("running", "Ordering...");
 
   if (window.innerWidth <= 768) {
@@ -419,39 +484,27 @@ window.rentNumber = async function(category, country, countryName) {
   }
 
   try {
-    const data = await apiFetch(`/order?category=${category}&country=${country}`);
+    const data = await apiFetch(
+      `/order?category=${encodeURIComponent(category)}&country=${encodeURIComponent(country)}&countryName=${encodeURIComponent(countryName)}`
+    );
+
     if (!data.phone || !data.order_id) {
       setBadge("failed", "Failed");
       showToast(data.message || "Order failed or insufficient balance", "error");
       return;
     }
 
-    const totalSeconds = 180;
-    activeOrder = {
-      phone: data.phone,
-      orderId: data.order_id,
-      countryName,
-      category,
-      remaining: totalSeconds,
-      totalSeconds,
-      status: "waiting"
-    };
+    if (data.serverTime) {
+      serverTimeOffset = data.serverTime - Date.now();
+    }
 
-    mobileActiveDot.classList.remove("hidden");
-    renderActiveOrder(data.phone, data.order_id, countryName, "Waiting for SMS...", false, totalSeconds);
-    setBadge("running", "Waiting SMS");
+    if (data.order) {
+      activeOrder = data.order;
+      renderActiveOrderFromState(activeOrder);
+    }
+
     loadBalance();
-
-    saveHistory({
-      phone: data.phone,
-      order_id: data.order_id,
-      otp: "Waiting...",
-      country: countryName,
-      service: category.toUpperCase(),
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    });
-
-    startPolling(data.order_id, data.phone, countryName);
+    syncState(false);
     showToast(`Number rented (${countryName})`, "success");
   } catch (err) {
     setBadge("failed", "Error");
@@ -459,74 +512,70 @@ window.rentNumber = async function(category, country, countryName) {
   }
 };
 
-function startPolling(orderId, phone, countryName) {
-  let attempts = 0;
-  const maxAttempts = 150;
-
-  countdownTimer = setInterval(() => {
-    if (!activeOrder || activeOrder.orderId !== orderId) return;
-    activeOrder.remaining = Math.max(0, activeOrder.remaining - 1);
-    const timerText = document.getElementById("otpTimerText");
-    const barFill = document.getElementById("otpProgressFill");
-    if (timerText) {
-      const m = Math.floor(activeOrder.remaining / 60);
-      const s = String(activeOrder.remaining % 60).padStart(2, "0");
-      timerText.textContent = `${m}:${s} left`;
-    }
-    if (barFill) {
-      const pct = (activeOrder.remaining / activeOrder.totalSeconds) * 100;
-      barFill.style.width = `${pct}%`;
-    }
-  }, 1000);
-
-  async function checkOtpOnce() {
-    attempts++;
-    try {
-      const data = await apiFetch(`/otp?id=${orderId}`);
-      if (data.otp) {
-        stopPolling();
-        if (activeOrder) activeOrder.status = "received";
-        renderActiveOrder(phone, orderId, countryName, data.otp, true, 0);
-        setBadge("success", "OTP Received");
-        updateHistoryOtp(orderId, data.otp);
-        playOtpChime();
-        if (prefs.autoCopy) {
-          copyText(data.otp, true);
-          showToast(`OTP Received & Auto-Copied: ${data.otp}`, "success");
-        } else {
-          showToast(`SMS Code Received: ${data.otp}`, "success");
-        }
-        return;
-      }
-
-      if (["failed", "expired", "error"].includes(data.status) || attempts >= maxAttempts) {
-        stopPolling();
-        if (activeOrder) activeOrder.status = "expired";
-        renderActiveOrder(phone, orderId, countryName, "Expired / No SMS", false, 0, true);
-        setBadge("failed", data.status || "Timeout");
-        updateHistoryOtp(orderId, "Expired");
-        loadBalance();
-        showToast("Order expired without SMS", "error");
-      }
-    } catch (err) {
-      console.error("Polling error:", err);
-    }
-  }
-
-  pollTimer = setInterval(checkOtpOnce, 4000);
-  window.manualCheckOtp = checkOtpOnce;
+function getRemainingSeconds(order) {
+  if (!order || order.status !== "running" || !order.expiresAt) return 0;
+  const now = Date.now() + serverTimeOffset;
+  return Math.max(0, Math.ceil((order.expiresAt - now) / 1000));
 }
 
-function renderActiveOrder(phone, orderId, countryName, otpText, isOtpReady = false, remainingSec = 0, isExpired = false) {
-  activeOrderBox.classList.remove("empty");
+function updateCountdownUI() {
+  if (!activeOrder || activeOrder.status !== "running") return;
+  const remaining = getRemainingSeconds(activeOrder);
+  const timerText = document.getElementById("otpTimerText");
+  const barFill = document.getElementById("otpProgressFill");
+
+  if (timerText) {
+    const m = Math.floor(remaining / 60);
+    const s = String(remaining % 60).padStart(2, "0");
+    timerText.textContent = `${m}:${s} left`;
+  }
+  if (barFill) {
+    const pct = Math.max(0, Math.min(100, (remaining / ORDER_DURATION_SEC) * 100));
+    barFill.style.width = `${pct}%`;
+  }
+}
+
+function renderActiveOrderFromState(order) {
+  if (!order) {
+    mobileActiveDot.classList.add("hidden");
+    setBadge("idle", "Idle");
+    activeOrderBox.classList.add("empty");
+    activeOrderBox.innerHTML = `
+      <div class="empty-illustration">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M9 7h6"/><path d="M9 11h6"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <h4>No Active Number</h4>
+      <p class="placeholder-text">Select any available country to rent a number and receive your OTP instantly.</p>
+    `;
+    return;
+  }
+
+  const isWaiting = order.status === "running" && !order.otp;
+  const isOtpReady = Boolean(order.otp);
+  const isExpired = !isWaiting && !isOtpReady;
+
+  mobileActiveDot.classList.toggle("hidden", !isWaiting);
+
+  if (isOtpReady) {
+    setBadge("success", "OTP Received");
+  } else if (isWaiting) {
+    setBadge("running", "Waiting SMS");
+  } else {
+    setBadge("failed", order.status === "expired" ? "Expired" : "Failed");
+  }
+
+  const remainingSec = getRemainingSeconds(order);
+  const pct = Math.max(0, Math.min(100, (remainingSec / ORDER_DURATION_SEC) * 100));
   const m = Math.floor(remainingSec / 60);
   const s = String(remainingSec % 60).padStart(2, "0");
-  const isWaiting = !isOtpReady && !isExpired;
-  const safePhone = escapeHtml(phone);
-  const safeOtp = escapeHtml(otpText);
-  const safeCountry = escapeHtml(countryName);
-  const safeOrderId = escapeHtml(orderId);
 
+  const otpText = isOtpReady ? order.otp : (isWaiting ? "Waiting for SMS..." : "Expired / No SMS");
+  const safePhone = escapeHtml(order.phone);
+  const safeOtp = escapeHtml(otpText);
+  const safeCountry = escapeHtml(order.country || "Unknown");
+  const safeOrderId = escapeHtml(order.order_id);
+
+  activeOrderBox.classList.remove("empty");
   activeOrderBox.innerHTML = `
     ${isWaiting ? `
       <div class="order-progress-wrap">
@@ -535,7 +584,7 @@ function renderActiveOrder(phone, orderId, countryName, otpText, isOtpReady = fa
           <span id="otpTimerText">${m}:${s} left</span>
         </div>
         <div class="progress-track">
-          <div id="otpProgressFill" class="progress-fill" style="width: 100%"></div>
+          <div id="otpProgressFill" class="progress-fill" style="width: ${pct}%"></div>
         </div>
       </div>
     ` : ""}
@@ -565,7 +614,7 @@ function renderActiveOrder(phone, orderId, countryName, otpText, isOtpReady = fa
     <div class="order-footer-bar">
       <span class="order-id-text">Order ID: #${safeOrderId}</span>
       <div class="order-footer-actions">
-        ${isWaiting ? `<button class="btn-secondary" onclick="manualCheckOtp && manualCheckOtp(); showToast('Checking OTP now...', 'info')">Check Now</button>` : ""}
+        ${isWaiting ? `<button class="btn-secondary" onclick="manualCheckOtp()">Check Now</button>` : ""}
       </div>
     </div>
   `;
@@ -597,44 +646,32 @@ function fallbackCopy(text) {
 }
 
 // =========================================================
-// ORDER HISTORY, STATS & CSV EXPORT
+// ORDER HISTORY, STATS & CSV EXPORT (FROM CLOUD KV)
 // =========================================================
-function getHistory() {
-  try {
-    return JSON.parse(safeGet("sms_order_history") || "[]");
-  } catch {
-    return [];
+function getItemStatus(item) {
+  if (item.otp) return "received";
+  if (item.status === "running") return "waiting";
+  return "expired";
+}
+
+function getItemOtpLabel(item) {
+  if (item.otp) return item.otp;
+  if (item.status === "running") return "Waiting...";
+  return "Expired";
+}
+
+function getItemTime(item) {
+  if (item.time) return item.time;
+  if (item.createdAt) {
+    return new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
-}
-
-function saveHistory(item) {
-  const list = getHistory();
-  list.unshift(item);
-  safeSet("sms_order_history", JSON.stringify(list.slice(0, 50)));
-  renderHistory();
-  updateStats();
-}
-
-function updateHistoryOtp(orderId, otp) {
-  const list = getHistory();
-  const target = list.find(i => i.order_id === orderId);
-  if (target) target.otp = otp;
-  safeSet("sms_order_history", JSON.stringify(list));
-  renderHistory();
-  updateStats();
-}
-
-function getOtpStatusType(otp) {
-  const val = String(otp || "").toLowerCase();
-  if (val.includes("waiting")) return "waiting";
-  if (val.includes("expired") || val.includes("failed") || !val) return "expired";
-  return "received";
+  return "";
 }
 
 function updateStats() {
-  const list = getHistory();
+  const list = cachedHistory;
   const total = list.length;
-  const received = list.filter(i => getOtpStatusType(i.otp) === "received").length;
+  const received = list.filter(i => getItemStatus(i) === "received").length;
   const rate = total > 0 ? Math.round((received / total) * 100) : 0;
 
   statTotalOrdersEl.textContent = total;
@@ -646,12 +683,12 @@ function updateStats() {
 }
 
 function renderHistory() {
-  const list = getHistory();
+  const list = cachedHistory;
   historyCountLabel.textContent = `${list.length} record${list.length === 1 ? "" : "s"}`;
 
   const filtered = list.filter(item => {
     if (historyFilter === "all") return true;
-    return getOtpStatusType(item.otp) === historyFilter;
+    return getItemStatus(item) === historyFilter;
   });
 
   if (!filtered.length) {
@@ -660,13 +697,17 @@ function renderHistory() {
   }
 
   historyListEl.innerHTML = filtered.map(item => {
-    const status = getOtpStatusType(item.otp);
+    const status = getItemStatus(item);
+    const otpLabel = getItemOtpLabel(item);
     const safePhone = escapeHtml(item.phone);
     const safeCountry = escapeHtml(item.country || "Unknown");
-    const safeOtp = escapeHtml(item.otp);
+    const safeOtp = escapeHtml(otpLabel);
+    const service = (item.category || item.service || "").toUpperCase();
+    const timeStr = getItemTime(item);
+
     const metaParts = [safeCountry];
-    if (item.service) metaParts.push(escapeHtml(item.service));
-    if (item.time) metaParts.push(escapeHtml(item.time));
+    if (service) metaParts.push(escapeHtml(service));
+    if (timeStr) metaParts.push(escapeHtml(timeStr));
 
     return `
       <div class="history-item">
@@ -685,7 +726,7 @@ function renderHistory() {
 }
 
 function exportHistoryCsv() {
-  const list = getHistory();
+  const list = cachedHistory;
   if (!list.length) {
     showToast("No order history to export", "error");
     return;
@@ -695,10 +736,10 @@ function exportHistoryCsv() {
     rows.push([
       item.phone || "",
       item.country || "",
-      item.service || "",
-      item.otp || "",
+      (item.category || item.service || "").toUpperCase(),
+      getItemOtpLabel(item),
       item.order_id || "",
-      item.time || ""
+      getItemTime(item)
     ]);
   });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -767,10 +808,10 @@ inStockOnlyCheckbox.addEventListener("change", renderFilteredStock);
 document.getElementById("refreshBtn").addEventListener("click", (e) => {
   const svg = e.currentTarget.querySelector("svg");
   svg.classList.add("spinning");
-  Promise.all([loadBalance(), loadStock()]).finally(() => {
+  Promise.all([loadBalance(), loadStock(), syncState(false)]).finally(() => {
     setTimeout(() => svg.classList.remove("spinning"), 450);
   });
-  showToast("Balance & stock refreshed", "info");
+  showToast("Balance, stock & orders refreshed", "info");
 });
 
 document.getElementById("themeToggleBtn").addEventListener("click", () => {
@@ -808,12 +849,17 @@ document.getElementById("drawerLogoutBtn").addEventListener("click", handleLogou
 
 document.getElementById("exportHistoryBtn").addEventListener("click", exportHistoryCsv);
 
-document.getElementById("clearHistoryBtn").addEventListener("click", () => {
-  if (!getHistory().length) return;
-  safeRemove("sms_order_history");
-  renderHistory();
-  updateStats();
-  showToast("Order history cleared", "info");
+document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+  if (!cachedHistory.length) return;
+  try {
+    await apiFetch("/clear-history");
+    cachedHistory = [];
+    renderHistory();
+    updateStats();
+    showToast("Order history cleared", "info");
+  } catch (e) {
+    showToast("Failed to clear history", "error");
+  }
 });
 
 document.querySelectorAll(".filter-pill").forEach(btn => {
@@ -847,17 +893,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 // =========================================================
-// AUTO-LOGIN CHECK ON PAGE LOAD
+// INSTANT AUTO-LOGIN (NO LOGIN SCREEN FLASH ON RELOAD)
 // =========================================================
 const saved = getAuth();
 if (saved.user && saved.pass) {
+  enterDashboard(saved.user);
   apiFetch("/login", saved)
     .then((data) => {
-      if (data && data.status === "success") {
-        enterDashboard(saved.user);
-      } else {
-        clearAuth();
-      }
+      if (!data || data.status !== "success") clearAuth();
     })
     .catch(() => clearAuth());
 }
