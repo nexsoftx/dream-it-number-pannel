@@ -461,7 +461,7 @@ window.rentNumber = async function(category, country, countryName) {
 
 function startPolling(orderId, phone, countryName) {
   let attempts = 0;
-  const maxAttempts = 45;
+  const maxAttempts = 150;
 
   countdownTimer = setInterval(() => {
     if (!activeOrder || activeOrder.orderId !== orderId) return;
