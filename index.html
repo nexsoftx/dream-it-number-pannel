@@ -1348,6 +1348,106 @@
       margin-bottom: 0;
     }
 
+  
+    /* =========================================================
+       v5.5: MOBILE DROPDOWN, SELECT & TOPBAR FIXES
+       ========================================================= */
+    .topbar { z-index: 50; }
+    .prov-menu {
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-strong);
+      z-index: 120;
+    }
+    [data-theme="dark"] .prov-menu {
+      background: rgba(22, 22, 27, 0.96);
+    }
+    .prov-dd.open .prov-menu {
+      pointer-events: auto;
+    }
+
+    /* Clean custom-chevron <select> styling */
+    .select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      height: 36px;
+      padding: 0 32px 0 11px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
+      max-width: 100%;
+    }
+    [data-theme="dark"] .select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    }
+    .select option {
+      background: var(--surface-solid);
+      color: var(--text);
+    }
+    .chip-toggle { height: 36px; }
+
+    /* Mobile & small-tablet dropdown positioning & layout */
+    @media (max-width: 768px) {
+      .prov-dd { position: static; }
+      .prov-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: 300px;
+        margin-left: auto;
+        padding: 6px;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+      }
+      .prov-opt {
+        padding: 10px 11px;
+      }
+      .prov-opt-t { font-size: 13px; }
+      .prov-opt-s { font-size: 11.5px; }
+
+      .stock-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .stock-toolbar .search-wrap { width: 100%; min-width: 0; }
+      .toolbar-right-grp {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        flex-wrap: nowrap;
+      }
+      .toolbar-right-grp .select {
+        flex: 1 1 0;
+        width: 100%;
+        min-width: 0;
+      }
+      .toolbar-right-grp .chip-toggle {
+        flex-shrink: 0;
+      }
+    }
+    @media (max-width: 380px) {
+      .prov-menu {
+        left: 8px;
+        right: 8px;
+        max-width: none;
+      }
+      .toolbar-right-grp {
+        flex-wrap: wrap;
+      }
+      .toolbar-right-grp .select {
+        flex: 1 1 calc(50% - 4px);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2000,7 +2100,7 @@
 
       <footer class="footer">
         <div><strong>Dream IT Number Panel</strong> &bull; &copy; 2026 All rights reserved.</div>
-        <div>Worker Portal v5.4 • Zentrova Glass &bull; Angkor (10m) &bull; Grizzly (20m) &bull; SMSBower (25m)</div>
+        <div>Worker Portal v5.5 • Zentrova Glass &bull; Angkor (10m) &bull; Grizzly (20m) &bull; SMSBower (25m)</div>
       </footer>
     </div>
 
@@ -2481,12 +2581,6 @@
       $("dLimit").textContent = dailyLimit > 0 ? `${todayCount} / ${dailyLimit} today` : "Unlimited";
       $("statTodaySub").textContent = `${todayCount} today`;
 
-      if (!allowedProviders.includes(currentProvider)) {
-        $("statCountries").textContent = "0";
-        $("stockCountBadge").textContent = "0";
-        $("stockList").innerHTML = `<div class="empty">This SMS gateway is currently disabled by Admin.</div>`;
-        return;
-      }
       const atLimit = dailyLimit > 0 && todayCount >= dailyLimit;
       $("statLimitSub").textContent = dailyLimit > 0 ? `Limit: ${todayCount}/${dailyLimit} today` : "Unlimited daily";
       const lbWrap = $("limitBarWrap"), lbFill = $("limitBarFill"), lbBan = $("dailyLimitBanner");
@@ -2672,6 +2766,12 @@
         return;
       }
 
+      if (!allowedProviders.includes(currentProvider)) {
+        $("statCountries").textContent = "0";
+        $("stockCountBadge").textContent = "0";
+        $("stockList").innerHTML = `<div class="empty">This SMS gateway is currently disabled by Admin.</div>`;
+        return;
+      }
       const atLimit = dailyLimit > 0 && todayCount >= dailyLimit;
       $("stockList").innerHTML = list.map(c => {
         const code = c.providerCountryId ? String(c.providerCountryId) : String(c.countryCode || "").toLowerCase();
