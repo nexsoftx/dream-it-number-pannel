@@ -108,7 +108,7 @@
     html {
       -webkit-tap-highlight-color: transparent;
       scroll-behavior: smooth;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: auto;
       overflow-x: hidden;
     }
     body {
@@ -1355,12 +1355,23 @@
     .topbar { z-index: 50; }
     .prov-menu {
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.96);
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       border: 1px solid var(--border-strong);
-      z-index: 120;
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.10);
+      z-index: 140;
     }
     [data-theme="dark"] .prov-menu {
-      background: rgba(22, 22, 27, 0.96);
+      background: #18181b !important;
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .prov-menu-empty {
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
     .prov-dd.open .prov-menu {
       pointer-events: auto;
@@ -1718,6 +1729,7 @@
                 </div>
                 <svg class="prov-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
+              <div id="provMenuEmpty" class="prov-menu-empty hidden">All gateways disabled by Admin</div>
             </div>
           </div>
 
@@ -2100,7 +2112,7 @@
 
       <footer class="footer">
         <div><strong>Dream IT Number Panel</strong> &bull; &copy; 2026 All rights reserved.</div>
-        <div>Worker Portal v5.5 • Zentrova Glass &bull; Angkor (10m) &bull; Grizzly (20m) &bull; SMSBower (25m)</div>
+        <div>Worker Portal v5.6 • Zentrova Glass &bull; Angkor (10m) &bull; Grizzly (20m) &bull; SMSBower (25m)</div>
       </footer>
     </div>
 
@@ -2410,7 +2422,8 @@
     async function apiFetch(path, customAuth = null) {
       const auth = customAuth || getAuth();
       const res = await fetch(`${WORKER_URL}${path}`, {
-        headers: { "X-Auth-User": auth.user, "X-Auth-Pass": auth.pass }
+        headers: { "X-Auth-User": auth.user, "X-Auth-Pass": auth.pass },
+        cache: "no-store"
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -2613,12 +2626,30 @@
         tag.textContent = ok ? (currentProvider === p ? "Active" : "Enabled") : "Disabled";
         tag.className = "pill " + (ok ? "in" : "out");
       });
-      if (!allowedProviders.includes(currentProvider) && allowedProviders.length) {
-        currentProvider = allowedProviders[0];
-        sSet("dreamit_provider", currentProvider);
-        updateProviderUI();
-        loadBalance();
-        loadStock(currentCategory);
+      if ($("provMenuEmpty")) {
+        $("provMenuEmpty").classList.toggle("hidden", allowedProviders.length > 0);
+      }
+      if (!allowedProviders.includes(currentProvider)) {
+        if (allowedProviders.length > 0) {
+          currentProvider = allowedProviders[0];
+          sSet("dreamit_provider", currentProvider);
+          updateProviderUI();
+          syncAllowedProvidersUI();
+          loadBalance();
+          loadStock(currentCategory);
+        } else {
+          $("provBadge").textContent = "!";
+          $("provBadge").className = "prov-badge";
+          $("provBadge").style.background = "var(--danger)";
+          $("provLabel").textContent = "Disabled";
+          $("dProvider").textContent = "None (Disabled)";
+          $("balanceAmount").textContent = "$--";
+          $("grizzlyPriceBar").classList.add("hidden");
+          cachedCountries = [];
+          renderFilteredStock();
+        }
+      } else {
+        $("provBadge").style.background = "";
       }
     }
 
@@ -2761,15 +2792,15 @@
       else if (sort === "stock-desc") list.sort((a, b) => (parseInt(b.stock, 10) || 0) - (parseInt(a.stock, 10) || 0));
       else if (sort === "name-asc") list.sort((a, b) => String(a.country || "").localeCompare(String(b.country || "")));
 
-      if (!list.length) {
-        $("stockList").innerHTML = `<div class="empty">No matching countries found.</div>`;
-        return;
-      }
-
       if (!allowedProviders.includes(currentProvider)) {
         $("statCountries").textContent = "0";
         $("stockCountBadge").textContent = "0";
-        $("stockList").innerHTML = `<div class="empty">This SMS gateway is currently disabled by Admin.</div>`;
+        $("stockList").innerHTML = `<div class="empty">${allowedProviders.length === 0 ? "All SMS gateways are currently disabled by Admin." : "This SMS gateway is currently disabled by Admin."}</div>`;
+        return;
+      }
+
+      if (!list.length) {
+        $("stockList").innerHTML = `<div class="empty">No matching countries found.</div>`;
         return;
       }
       const atLimit = dailyLimit > 0 && todayCount >= dailyLimit;
@@ -2810,7 +2841,7 @@
       syncTimer = setTimeout(() => {
         if (!document.hidden) syncState(true).finally(scheduleSync);
         else scheduleSync();
-      }, hasRun ? 4000 : 25000);
+      }, hasRun ? 4000 : 6000);
     }
     function startSync() {
       stopSync();
@@ -2818,6 +2849,7 @@
       scheduleSync();
     }
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("appShell").classList.contains("hidden")) syncState(true); });
+    window.addEventListener("focus", () => { if (!$("appShell").classList.contains("hidden")) syncState(true); });
 
     async function syncState(bg = false) {
       if (isSyncing) return;
@@ -2868,7 +2900,7 @@
         renderDashRecent();
         renderHistoryTable();
         renderUserChart(false);
-        if (cachedCountries.length) renderFilteredStock();
+        if (cachedCountries.length || !allowedProviders.includes(currentProvider)) renderFilteredStock();
       } catch (err) {
         console.error(err);
       } finally {
